@@ -4,7 +4,7 @@ This file provides guidance to Claude Code when working in this repository. Fill
 
 ## Project
 
-TODO: one paragraph — what the product is, who uses it, what problem it solves.
+The public website of Gaia by the Sea, an eleven-suite, adults-only boutique hotel near Alaçatı on the Aegean coast, with the Ritüel restaurant and a private wharf. It shows the suites, dining, the sea and how to get there, in Turkish and English (language picked by visitor location, with a manual switch). Visitors can check availability and book directly, send a contact form and browse a photo gallery, so the hotel takes direct bookings instead of relying only on OTAs. The visual design and tokens come from Claude Design (`docs/design/`).
 
 - Spec / business rules: `docs/spec.md` (the source of truth; agents check code against it)
 - Status and roadmap: `docs/status.md` (kept current by the `plan` agent)

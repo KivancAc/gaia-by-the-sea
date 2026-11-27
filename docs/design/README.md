@@ -4,7 +4,13 @@ The designs for Gaia by the Sea are made in Claude Design. Keep this list curren
 
 | Screen / flow | Claude Design link | Status | Notes |
 |---|---|---|---|
-| TODO | | draft / approved | |
+| Home (1440 × 6300) | Export: `export-2026-11-27/Main.dc.html` (link: **Open**) | draft | Exported 2026-11-27. Contains placeholders: [PHOTO], [RATE], [MAP], [PHONE], [EMAIL], [LEGAL ENTITY], [PRIVACY LINK]. English only. |
+| Design tokens | `export-2026-11-27/ds/gaia/tokens.json` | draft | Colours, type (Cormorant Garamond + Jost), spacing, radius, each with usage rules. |
+| Gallery | — | missing | Required by the spec; not designed yet. |
+| Booking flow | — | missing | Depends on the booking-engine decision. |
+| Contact form | — | missing | |
+
+To view the export: `cd docs/design/export-2026-11-27 && python3 -m http.server`, then open `Main.dc.html`.
 
 Rules:
 - Build from the approved version only; note the date it was approved.
