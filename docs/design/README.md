@@ -4,7 +4,7 @@ The designs for Gaia by the Sea are made in Claude Design. Keep this list curren
 
 | Screen / flow | Claude Design link | Status | Notes |
 |---|---|---|---|
-| Home (1440 × 6300) | Export: `export-2026-11-27/Main.dc.html` (link: **Open**) | draft | Exported 2026-11-27. Contains placeholders: [PHOTO], [RATE], [MAP], [PHONE], [EMAIL], [LEGAL ENTITY], [PRIVACY LINK]. English only. |
+| Home (1440 × 6300) | [Claude Design canvas](https://claude.ai/code/artifact/3a134c78-dd61-45ca-abf9-a997a021f815) | **built** (`src/pages/[lang]/index.astro`) | Version read 2026-11-27 (real photos, Şifne address, phone, Instagram). Older export kept in `export-2026-11-27/`. Remaining placeholders: [RATE], [EMAIL], [LEGAL ENTITY], [PRIVACY LINK]. Deliberate differences: (1) TR / EN switch and a skip link added to the header (spec / accessibility); (2) booking bar shows inline errors and, until Elektraweb is configured, the reservations phone; (3) check-in and check-out are two rows ("Check-in · from 3pm", "Check-out · by noon") instead of one; (4) the rate line is aegean, not ember, because ember fails contrast on the thermal background (tokens.json); (5) breakfast amenity reads "served until 11.30am" (time comes from hotel facts); (6) "View garden/sea-view suites" go to the booking bar and "Reserve a table" to the footer contacts until suite pages and table booking exist; (7) "Open in maps" opens Google Maps search for the address in a new tab |
 | Design tokens | `export-2026-11-27/ds/gaia/tokens.json` | draft | Colours, type (Cormorant Garamond + Jost), spacing, radius, each with usage rules. |
 | Gallery | — | missing | Required by the spec; not designed yet. |
 | Booking flow | — | missing | Depends on the booking-engine decision. |

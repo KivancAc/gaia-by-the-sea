@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/photos/ritual-tables.jpg';
+import { hotel } from '../data/hotel';
+import { t, type Lang } from '../i18n';
+import { clock } from '../i18n/format';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).dining;
+const h = hotel.hours;
+const rows = [
+  { name: s.breakfast, ...h.breakfast },
+  { name: s.lunch, ...h.lunch },
+  { name: s.dinner, ...h.dinner },
+];
+---
+<section id="dining" class="dining on-deep">
+  <div class="container split dining-inner">
+    <Image
+      src={photo}
+      alt={s.imageAlt}
+      widths={[480, 720, 1000, 1200]}
+      sizes="(min-width: 1072px) 560px, 100vw"
+      class="photo photo-arch dining-photo"
+    />
+    <div class="dining-text">
+      <p class="label eyebrow-raffia">{s.eyebrow}</p>
+      <h2 class="h1" lang="tr">{hotel.restaurant}</h2>
+      <p class="lead">{s.lead}</p>
+      <p class="body">{s.body}</p>
+      <dl class="rows">
+        {rows.map((r) => (
+          <div><dt>{r.name}</dt><dd>{clock(r.from, lang)} {s.to} {clock(r.to, lang)}</dd></div>
+        ))}
+      </dl>
+      <a href="#contact" class="btn btn-outline-light">{s.reserve}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dining { background: var(--aegean-deep); color: var(--on-aegean); --row-rule: var(--rule-on-deep); }
+  .dining-inner { padding-top: 96px; padding-bottom: 96px; }
+  .dining-photo { height: 600px; background: var(--aegean); }
+  @media (max-width: 600px) { .dining-photo { height: 460px; } }
+  .dining-text { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+  .body { max-width: 480px; }
+</style>

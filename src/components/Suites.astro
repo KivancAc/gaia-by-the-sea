@@ -1,0 +1,81 @@
+---
+import { Image } from 'astro:assets';
+import garden from '../assets/photos/garden-suite.jpg';
+import seaView from '../assets/photos/sea-view-suite.jpg';
+import { hotel } from '../data/hotel';
+import { t, type Lang } from '../i18n';
+import { spoken, clock, fill } from '../i18n/format';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).suites;
+const [rateBefore, rateAfter = ''] = s.rate.split('{rate}');
+const b = hotel.hours.breakfast;
+const amenityVars = { breakfastStart: clock(b.from, lang), breakfastEnd: spoken(b.to, lang) };
+const cards = [
+  { ...s.garden, photo: garden },
+  { ...s.seaView, photo: seaView },
+];
+---
+<section id="suites" class="suites">
+  <div class="container suites-inner">
+    <div class="suites-head">
+      <p class="label eyebrow-aegean">{s.eyebrow}</p>
+      <h2 class="h1">{s.title}</h2>
+      <p>{s.body}</p>
+      <p class="rate">{rateBefore}<span class="placeholder">{hotel.rateFrom ?? '[RATE]'}</span>{rateAfter}</p>
+    </div>
+    <div class="cards">
+      {cards.map((c) => (
+        <article class="card">
+          <Image
+            src={c.photo}
+            alt={c.imageAlt}
+            widths={[480, 720, 1000, 1200]}
+            sizes="(min-width: 1072px) 600px, 100vw"
+            class="photo card-photo"
+          />
+          <div class="card-text">
+            <h3 class="h2">{c.title}</h3>
+            <p>{c.body}</p>
+            <a href="#book" class="text-link">{c.cta}</a>
+          </div>
+        </article>
+      ))}
+    </div>
+    <div class="amenities">
+      {s.amenities.map((a) => (
+        <div class="amenity">
+          <h3 class="label eyebrow-aegean">{a.title}</h3>
+          <p>{fill(a.body, amenityVars)}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .suites { background: var(--thermal); }
+  .suites-inner { padding-top: 96px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 64px; }
+  .suites-head { display: flex; flex-direction: column; gap: 20px; max-width: 720px; }
+  /* Ember is not allowed on thermal (tokens.json): aegean passes there. */
+  .rate { color: var(--aegean); }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+    gap: 48px;
+  }
+  .card { display: flex; flex-direction: column; gap: 24px; }
+  .card-photo { height: 420px; background: var(--stucco); }
+  @media (max-width: 600px) { .card-photo { height: 300px; } }
+  .card-text { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .card-text p { max-width: 520px; }
+  .amenities {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 32px 48px;
+    border-top: 1px solid var(--border);
+    padding-top: 32px;
+  }
+  .amenity { display: flex; flex-direction: column; gap: 8px; }
+</style>

@@ -1,0 +1,71 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo/gaia-light.png';
+import { hotel } from '../data/hotel';
+import { t, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const s = t(Astro.props.lang).footer;
+const a = hotel.address;
+const year = new Date().getFullYear();
+---
+<footer id="contact" class="footer on-deep">
+  <div class="container footer-inner">
+    <div class="footer-grid">
+      <div class="col">
+        <Image src={logo} alt="Gaia" width={120} height={42} />
+        <p class="caption raffia">{s.sister}</p>
+      </div>
+      <div class="col">
+        <h2 class="label raffia">{s.reservations}</h2>
+        <a href={`tel:${hotel.phone.tel}`}>{hotel.phone.display}</a>
+        {hotel.email
+          ? <a href={`mailto:${hotel.email}`}>{hotel.email}</a>
+          : <span class="placeholder">[EMAIL]</span>}
+      </div>
+      <div class="col">
+        <h2 class="label raffia">{s.address}</h2>
+        <address>{a.street}, {a.area}<br />{a.postcode} {a.district}, {a.city}</address>
+      </div>
+      <div class="col">
+        <h2 class="label raffia">{s.follow}</h2>
+        <a href={hotel.instagram.url} rel="noopener">{hotel.instagram.handle}</a>
+      </div>
+    </div>
+    <div class="legal caption raffia">
+      <p>© {year} {hotel.name}</p>
+      <p>
+        <span class="placeholder">{hotel.legalEntity ?? '[LEGAL ENTITY]'}</span>{' · '}{hotel.privacyUrl
+          ? <a href={hotel.privacyUrl}>{s.privacy}</a>
+          : <span class="placeholder">[PRIVACY LINK]</span>}
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--aegean-deep); color: var(--on-aegean); }
+  .footer-inner { padding-top: 64px; padding-bottom: 64px; display: flex; flex-direction: column; gap: 48px; }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 48px;
+  }
+  .col { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .col:first-child { gap: 16px; }
+  .col h2 { margin-bottom: 4px; }
+  .col :global(img) { width: 120px; height: 42px; }
+  .col a, .col .placeholder { display: inline-flex; align-items: center; min-height: 44px; color: var(--on-aegean); }
+  .col a:hover { color: var(--raffia); }
+  address { font-style: normal; }
+  .raffia { color: var(--raffia); }
+  .legal {
+    border-top: 1px solid var(--rule-on-deep);
+    padding-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+  .legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--raffia); }
+</style>

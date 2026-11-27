@@ -1,0 +1,22 @@
+---
+import { t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const s = t(Astro.props.lang).closing;
+---
+<section class="container closing">
+  <h2 class="h1">{s.title}</h2>
+  <a href="#book" class="btn btn-primary">{s.cta}</a>
+</section>
+
+<style>
+  .closing {
+    padding-top: 96px;
+    padding-bottom: 96px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    text-align: center;
+  }
+  .closing h2 { max-width: 720px; }
+</style>

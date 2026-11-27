@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/photos/entrance-wall.jpg';
+import { hotel, mapsUrl } from '../data/hotel';
+import { t, type Lang } from '../i18n';
+import { fill, spoken } from '../i18n/format';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).location;
+const a = hotel.address;
+---
+<section id="location" class="location">
+  <div class="container split location-inner">
+    <div class="location-text">
+      <p class="label eyebrow-olive">{s.eyebrow}</p>
+      <h2 class="h2">{s.title}</h2>
+      <address>{a.street}, {a.area}<br />{a.postcode} {a.district}, {a.city}, {a.country}</address>
+      <dl class="rows">
+        <div><dt>{s.airport}</dt><dd>{s.airportTime}</dd></div>
+        <div><dt>{s.alacati}</dt><dd>{s.alacatiTime}</dd></div>
+        <div><dt>{s.checkIn}</dt><dd>{fill(s.checkInTime, { time: spoken(hotel.checkIn, lang) })}</dd></div>
+        <div><dt>{s.checkOut}</dt><dd>{fill(s.checkOutTime, { time: spoken(hotel.checkOut, lang) })}</dd></div>
+      </dl>
+      <p class="caption muted">{s.parking}</p>
+      <a href={mapsUrl} class="text-link" rel="noopener" target="_blank">
+        {s.openInMaps}<span class="visually-hidden"> {s.newTab}</span>
+      </a>
+    </div>
+    <Image
+      src={photo}
+      alt={s.imageAlt}
+      widths={[480, 720, 1000, 1400]}
+      sizes="(min-width: 1072px) 560px, 100vw"
+      class="photo location-photo"
+    />
+  </div>
+</section>
+
+<style>
+  .location { background: var(--linen); }
+  .location-inner { padding-top: 96px; padding-bottom: 96px; }
+  .location-text { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+  address { font-style: normal; }
+  .rows dd { white-space: nowrap; }
+  .muted { color: var(--ink-muted); }
+  .location-photo { height: 480px; background: var(--thermal); }
+  @media (max-width: 600px) { .location-photo { height: 320px; } }
+</style>

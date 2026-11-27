@@ -1,0 +1,35 @@
+/* Converted once from docs/design/export-2026-11-27/ds/gaia/tokens.json (2026-11-27).
+   Usage rules for each token are in that file. */
+:root {
+  --stucco: #f7f3ec;
+  --linen: #eee7da;
+  --raffia: #d8c5a3;
+  --thermal: #cfdfdb;
+  --ink: #1b1f1e;
+  --ink-muted: #5c5f57;
+  --hairline: #d5ccbc;
+  --border: #8a8271;
+  --aegean: #1d4f5c;
+  --aegean-deep: #11313a;
+  --on-aegean: var(--stucco);
+  --olive: #5f6541;
+  --ember: #a8492a;
+  --danger: #8f1d2c;
+  /* Rule colour on aegean-deep, as used in the design (not a named token). */
+  --rule-on-deep: #5c7f88;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 48px;
+  --space-6: 96px;
+  --space-7: 160px;
+
+  --radius-sm: 2px;
+  --radius-lg: 24px;
+  --radius-arch: 999px;
+
+  --font-serif: 'Cormorant Garamond', 'Cormorant', Georgia, serif;
+  --font-sans: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+}

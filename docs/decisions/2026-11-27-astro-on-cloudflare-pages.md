@@ -10,3 +10,4 @@ Consequences:
 - Near-zero hosting cost; Turnstile and country header come with the platform.
 - Workers run on Cloudflare's global network (not pinned to the EU); the privacy notice must name Cloudflare as a processor and the hotel's counsel confirms the transfer basis.
 - A CMS, if needed later, plugs in as a headless CMS without changing the stack.
+Update 2026-11-27 (scaffold): the current `@astrojs/cloudflare` adapter deploys to Cloudflare **Workers with static assets**, Cloudflare's successor to Pages. Same free plan and same architecture; `wrangler.jsonc` holds the settings (no workers.dev, no preview URLs, logging off).

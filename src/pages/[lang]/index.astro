@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Hero from '../../components/Hero.astro';
+import BookingBar from '../../components/BookingBar.astro';
+import Intro from '../../components/Intro.astro';
+import Suites from '../../components/Suites.astro';
+import Dining from '../../components/Dining.astro';
+import Sea from '../../components/Sea.astro';
+import Location from '../../components/Location.astro';
+import Closing from '../../components/Closing.astro';
+import Footer from '../../components/Footer.astro';
+import { getImage } from 'astro:assets';
+import heroPhoto from '../../assets/photos/hero-suite-terrace.jpg';
+import { isLang, languages, t } from '../../i18n';
+import { heroImage } from '../../components/Hero.astro';
+
+export function getStaticPaths() {
+  return languages.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+if (!isLang(lang)) throw new Error(`Unknown language: ${lang}`);
+const s = t(lang);
+const hero = await getImage({ src: heroPhoto, ...heroImage });
+---
+<Base
+  lang={lang}
+  route="home"
+  title={s.meta.title}
+  description={s.meta.description}
+  preloadImage={{ srcset: hero.srcSet.attribute, sizes: heroImage.sizes }}
+>
+  <Header lang={lang} route="home" />
+  <main id="top">
+    <Hero lang={lang} />
+    <BookingBar lang={lang} />
+    <Intro lang={lang} />
+    <Suites lang={lang} />
+    <Dining lang={lang} />
+    <Sea lang={lang} />
+    <Location lang={lang} />
+    <Closing lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</Base>

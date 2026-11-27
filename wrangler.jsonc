@@ -1,0 +1,10 @@
+// Cloudflare Workers config (the Astro adapter merges its own settings on top).
+{
+  "name": "gaia-by-the-sea",
+  "compatibility_date": "2026-11-23",
+  // Privacy (CLAUDE.md): the visitor's country and request data are never logged.
+  "observability": { "enabled": false },
+  // No public *.workers.dev copy or preview URLs that search engines could index.
+  "workers_dev": false,
+  "preview_urls": false
+}

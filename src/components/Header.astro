@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo/gaia-dark.png';
+import LanguageSwitch from './LanguageSwitch.astro';
+import { t, type Lang, type RouteId } from '../i18n';
+
+interface Props { lang: Lang; route: RouteId }
+const { lang, route } = Astro.props;
+const s = t(lang).nav;
+---
+<a href="#top" class="skip-link">{s.skip}</a>
+<header class="container site-header">
+  <a href="#top" aria-label={s.home} class="logo-link">
+    <Image src={logo} alt="Gaia" width={120} height={42} loading="eager" />
+  </a>
+  <nav aria-label={s.main} class="main-nav">
+    <a href="#suites">{s.suites}</a>
+    <a href="#dining">{s.dining}</a>
+    <a href="#sea">{s.sea}</a>
+    <a href="#location">{s.location}</a>
+  </nav>
+  <div class="header-actions">
+    <LanguageSwitch lang={lang} route={route} />
+    <a href="#book" class="btn btn-primary">{s.checkAvailability}</a>
+  </div>
+</header>
+
+<style>
+  .skip-link {
+    position: absolute;
+    left: 16px;
+    top: -100px;
+    z-index: 10;
+    padding: 12px 20px;
+    background: var(--aegean);
+    color: var(--on-aegean);
+    text-decoration: none;
+  }
+  .skip-link:focus { top: 16px; color: var(--on-aegean); }
+  .site-header {
+    padding-top: 28px;
+    padding-bottom: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 48px;
+  }
+  .logo-link { display: flex; align-items: center; min-height: 44px; }
+  .logo-link :global(img) { width: 120px; height: 42px; }
+  .main-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 40px; }
+  .main-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .main-nav a:hover { color: var(--aegean); }
+  .header-actions { display: flex; align-items: center; gap: 24px; }
+  @media (max-width: 600px) {
+    .main-nav { gap: 0 24px; }
+    .header-actions { width: 100%; justify-content: space-between; }
+  }
+</style>

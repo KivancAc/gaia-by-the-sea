@@ -1,0 +1,127 @@
+import type { Strings } from './en';
+
+// DRAFT Turkish copy, translated from the English design by Claude on 2026-11-27.
+// Must be approved by the owner / hotel before launch (docs/spec.md: Turkish copy author is Open).
+// Typed as Strings so a missing or extra key fails `astro check`.
+export const tr: Strings = {
+  meta: {
+    title: 'Gaia by the Sea — Şifne, Çeşme’de on bir süit',
+    description:
+      'Alaçatı’ya on dakika mesafede; özel termal havuzlu on bir süit, Ritüel restoranı ve özel iskelesiyle yalnızca yetişkinlere yönelik bir otel.',
+  },
+  nav: {
+    skip: 'İçeriğe geç',
+    home: 'Gaia by the Sea, ana sayfa',
+    main: 'Ana menü',
+    suites: 'Süitler',
+    dining: 'Restoran',
+    sea: 'Deniz',
+    location: 'Ulaşım',
+    checkAvailability: 'Müsaitlik',
+    language: 'Dil',
+    switchTo: 'English',
+  },
+  hero: {
+    adultsOnly: 'Yalnızca yetişkinler',
+    title: 'On bir süit, yaşlı bir zeytin ağacı ve Ege.',
+    lead: 'Her süitin kendi bahçesi ve termal havuzu var. Deniz, yolun hemen karşısında. Başka pek bir şey yok; mesele de bu.',
+    cta: 'Süitleri görün',
+    imageAlt: 'Termal havuzlu bir süit terası, bir çam ağacı ve arkada deniz',
+  },
+  booking: {
+    label: 'Müsaitlik',
+    arrive: 'Giriş',
+    leave: 'Çıkış',
+    guests: 'Misafir',
+    twoAdults: 'İki yetişkin',
+    oneAdult: 'Bir yetişkin',
+    submit: 'Müsaitliğe bakın',
+    errArrivalMissing: 'Bir giriş tarihi seçin.',
+    errArrivalPast: 'Giriş tarihi geçmişte olamaz.',
+    errDepartureMissing: 'Bir çıkış tarihi seçin.',
+    errDepartureOrder: 'Çıkış tarihi giriş tarihinden sonra olmalı.',
+    notYetOnline: 'Online rezervasyon yakında açılıyor. O zamana kadar bizi arayın:',
+  },
+  intro: {
+    text: 'Gaia, Alaçatı’ya on dakika uzaklıkta, Şifne’de sakin bir koyda. On bir beyaz villa, beş yüz yıldır burada duran bir zeytin ağacının çevresinde. İskeleden denize girer, suyun kenarında yemek yer, kapılar açık uyursunuz.',
+    pillars: [
+      { title: 'Küçük', body: 'On bir süit, fazlası değil. Restoran aynı zamanda lobi; ikinci sabah ekibi tanıyor olacaksınız.' },
+      { title: 'Sakin', body: 'Otel yalnızca yetişkinlere yönelik. Süitlerde televizyon yok. Denizi ve bahçeyi duyarsınız.' },
+      { title: 'Birlikte', body: 'Köpekler ve kediler her süitte ücretsiz kalır. Mama ve su kapları bizden.' },
+      { title: 'Yeniden', body: 'Gaia adını topraktan alır. Mobilyalarımız kullanılmadan kalmış ahşaptan yapıldı.' },
+    ],
+  },
+  suites: {
+    eyebrow: 'Süitler',
+    title: 'Bir bahçe, bir havuz ve denize açılan bir kapı.',
+    body: 'Her süit kendi başına küçük bir yapı: beyaz duvarlar, alçak bir yatak ve keten. Dışarıda bir teras ve iki kişilik termal havuz.',
+    rate: 'Kahvaltı dahil gecelik başlangıç fiyatı: {rate}',
+    garden: {
+      title: 'Bahçe süitleri',
+      body: 'Zeytin, çam ve muz ağaçlarının arasında, biraz geride. Teras günün büyük kısmında gölgede, havuz yoldan görünmez.',
+      cta: 'Bahçe süitlerini görün',
+      imageAlt: 'Şezlonglu, muz bitkileri ve termal havuzu olan gölgeli bir süit terası',
+    },
+    seaView: {
+      title: 'Deniz manzaralı süitler',
+      body: 'Suya en yakın olanlar. Geniş cam kapılar yataktan terasa açılır; havuzdan doğrudan Ege’ye bakarsınız.',
+      cta: 'Deniz manzaralı süitleri görün',
+      imageAlt: 'Cam kapıları terasa ve denize açık, tonozlu bir süit yatak odası',
+    },
+    amenities: [
+      { title: 'Termal havuz', body: 'Size özel ve yıl boyu ılık. Şifne adını bu sudan, şifadan alır.' },
+      { title: 'Dışarıda', body: 'Size ait bir bahçe ya da teras ve uzanacak bir yer.' },
+      { title: 'İçeride', body: 'Espresso makinesi, minibar, hoparlör ve bornoz. Televizyon yok.' },
+      { title: 'Kahvaltı', body: 'Fiyata dahil; servis {breakfastStart}–{breakfastEnd} arası.' },
+    ],
+  },
+  dining: {
+    eyebrow: 'Restoran',
+    lead: 'Bu kıyının balığı, arkasındaki çiftliklerin sebzesi, açık ateşte pişmiş.',
+    body: 'Yemek salonunun çatısı var, duvarı yok. Bazı masalar suyun hemen kenarında. Şarap listesi Türk şaraplarından; çoğu hemen yakındaki Urla’dan.',
+    breakfast: 'Kahvaltı',
+    lunch: 'Öğle yemeği',
+    dinner: 'Akşam yemeği',
+    to: '–',
+    reserve: 'Masa ayırtın',
+    imageAlt: 'Asılı hasır lambaların altında, suyun kenarına kurulmuş masalar',
+  },
+  sea: {
+    eyebrow: 'Deniz',
+    title: 'Özel bir plaj ve kendi iskelemiz.',
+    body: 'Otel, korunaklı bir koyda sekiz bin metrekarelik bir bahçeye sahip. İskele sakin ve berrak suyun üzerine uzanıyor; güneşlenmek için ahşap platformlar var. Havlular ve gölge hazır.',
+    imageAlt: 'Otel havadan: koy, berrak suya uzanan iskele ve arkadaki ağaçlar',
+  },
+  location: {
+    eyebrow: 'Ulaşım',
+    title: 'İzmir’e bir saat, Alaçatı’ya on dakika.',
+    airport: 'İzmir Adnan Menderes Havalimanı',
+    airportTime: 'yaklaşık 1 saat',
+    alacati: 'Alaçatı',
+    alacatiTime: '10 dakika',
+    checkIn: 'Giriş',
+    checkInTime: '{time} itibarıyla',
+    checkOut: 'Çıkış',
+    checkOutTime: 'en geç {time}',
+    parking: 'Otopark ücretsiz ve vale hizmeti var. Elektrikli aracınızı şarj edebiliriz.',
+    openInMaps: 'Haritada açın',
+    newTab: '(yeni sekmede açılır)',
+    imageAlt: 'Girişteki taş duvar ve Gaia tabelası, arkada palmiyeler ve şezlonglar',
+  },
+  closing: {
+    title: 'Birkaç yavaş gün için gelin.',
+    cta: 'Müsaitliğe bakın',
+  },
+  footer: {
+    sister: 'Gaia Alaçatı ve Gaia Bazaar ile birlikte Çeşme’deki üç Gaia otelinden biri.',
+    reservations: 'Rezervasyon',
+    address: 'Adres',
+    follow: 'Takip edin',
+    privacy: 'Gizlilik',
+  },
+  notFound: {
+    metaTitle: 'Sayfa bulunamadı',
+    title: 'Bu sayfa burada değil.',
+    back: 'Ana sayfaya dönün',
+  },
+};

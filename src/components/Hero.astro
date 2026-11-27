@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/photos/hero-suite-terrace.jpg';
+import { hotel } from '../data/hotel';
+import { t, type Lang } from '../i18n';
+
+/** Shared with the page so the preload matches the rendered <img> exactly. */
+export const heroImage = { widths: [480, 720, 1000, 1387], sizes: '(min-width: 1072px) 560px, 100vw' };
+
+interface Props { lang: Lang }
+const s = t(Astro.props.lang).hero;
+---
+<section class="container split hero">
+  <div class="hero-text">
+    <p class="label eyebrow-olive">
+      <span lang="tr">{hotel.address.area} · {hotel.address.district}</span> · {s.adultsOnly}
+    </p>
+    <h1 class="display">{s.title}</h1>
+    <p class="lead">{s.lead}</p>
+    <a href="#suites" class="btn btn-outline">{s.cta}</a>
+  </div>
+  <Image
+    src={photo}
+    alt={s.imageAlt}
+    widths={heroImage.widths}
+    sizes={heroImage.sizes}
+    loading="eager"
+    fetchpriority="high"
+    class="photo photo-arch hero-photo"
+  />
+</section>
+
+<style>
+  .hero { padding-top: 48px; padding-bottom: 96px; }
+  .hero-text { display: flex; flex-direction: column; gap: 32px; align-items: flex-start; }
+  .hero-photo { height: 620px; background: var(--raffia); }
+  @media (max-width: 600px) { .hero-photo { height: 440px; } }
+</style>
