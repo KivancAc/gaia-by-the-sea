@@ -13,7 +13,7 @@ Users:
 2. **International guests**, reading in English: same goals.
 3. **Hotel staff**: they receive bookings and contact-form messages.
 
-- **Open:** How the hotel takes bookings today (phone, e-mail, Booking.com or other OTAs, a channel manager or PMS).
+- Today the hotel uses **Elektraweb** as PMS / channel manager and sells on Booking.com and other OTAs.
 - Existing assets: none apart from the design (no existing site; domain not stated).
 
 ## Core features
@@ -22,15 +22,19 @@ Users:
 2. **Bilingual: Turkish and English.**
    - On a visitor's first visit, the site picks the language from the visitor's location: Turkish when the visitor is in Türkiye, English everywhere else.
    - A visible language switcher (TR / EN) is on every page. Once a visitor chooses a language, the site uses that choice on later visits and does not override it by location.
-   - Every page exists in both languages at its own URL, so search engines index both. A language URL always shows that language, whatever the visitor's location.
+   - Every page exists in both languages at its own URL, with translated slugs (`/tr/suitler`, `/en/suites`), so search engines index both. A language URL always shows that language, whatever the visitor's location.
    - **Open:** Fallback when the location can't be determined (proposed: English).
    - **Open:** Who writes the Turkish copy (the design is in English only).
-3. **Booking.** The visitor enters arrival date, departure date and number of guests (one or two adults), sees availability and price, and books.
-   - **Open:** Build our own booking engine, or embed or link a hotel booking engine / channel manager (so availability stays in sync with OTAs)? This choice drives most of the architecture.
-   - **Open:** Online payment at booking (full, deposit, or card guarantee only), or pay at the hotel? Which payment provider?
-   - **Open:** Can the visitor pick a specific suite type (Garden / Sea-view) in the booking flow?
+3. **Booking.** The visitor enters arrival date, departure date and number of guests (one or two adults) in the booking bar, then is handed to the hotel's **Elektraweb online-reservation engine**, which shows availability and price, takes the booking and takes payment (decision: `docs/decisions/2026-11-27-booking-via-elektraweb.md`).
+   - The site stores no availability, rates or bookings.
+   - The hand-off passes arrival date, departure date, adults and the page language, as far as the engine's URL accepts them. The site validates the dates (business rule 9) before handing off.
+   - Payment is online at booking (deposit or full), taken by the Elektraweb engine through the hotel's bank virtual POS. Card data never reaches our site.
+   - **Open:** The engine's URL and accepted parameters; embed (iframe) or redirect / new tab.
+   - **Open:** Deposit or full payment, and its amount (set in Elektraweb by the hotel).
+   - **Open:** Can the visitor pick a specific suite type (Garden / Sea-view) before the hand-off?
 4. **Contact form.** The visitor sends name, e-mail, phone (optional) and a message. The hotel receives it by e-mail; the visitor sees a confirmation on screen. Invalid or missing required fields show a written error next to the field.
-   - **Open:** Which e-mail address receives messages; should the visitor also receive a copy?
+   - The visitor does not receive an e-mail copy (so the form can't be used to spam third parties); the on-screen confirmation is the receipt.
+   - **Open:** Which e-mail address receives messages.
 5. **Gallery.** Photos of the suites, garden, restaurant, wharf and surroundings, viewable full-screen and navigable by swipe on phones and by keyboard and mouse on desktop.
    - **Open:** The design has no gallery section or page yet. Where does it go (own page, or a section on the home page), and who supplies the photos?
 6. **Table reservation at Ritüel.** The design has a "Reserve a table" button.
@@ -64,7 +68,7 @@ Facts shown on the site, taken from the design. They must be correct in both lan
 ## Sensitive data
 
 - Guest names, e-mail addresses, phone numbers, stay dates and message content are personal data under **KVKK** (Türkiye) and **GDPR** (EU visitors). Only hotel staff may see them. They must never appear in logs, analytics or client-side code.
-- Payment card data must never touch our servers. If online payment is chosen, a PCI-compliant provider handles the card.
+- Payment card data must never touch our servers. Online payment happens on the Elektraweb engine, not on our site.
 - The site needs a privacy notice (KVKK aydınlatma metni) in both languages, and a cookie consent banner shown before any non-essential cookies or analytics load.
 - Visitor location is used only to choose the language. It is not stored beyond the language choice.
 - **Open:** Legal entity name for the footer and privacy notice; analytics tool, if any.
@@ -76,7 +80,8 @@ Facts shown on the site, taken from the design. They must be correct in both lan
 - Fast and well indexed in both languages (SEO), because direct bookings depend on search.
 - Accessibility follows the design tokens (contrast ratios in `docs/design/export-2026-11-27/ds/gaia/tokens.json`): keyboard navigation, visible focus rings, 44px minimum tap targets.
 - Deadline: none. Budget: none stated.
-- **Open:** Hosting preference and domain name.
+- Hosting: Cloudflare Pages, free plan (owner, 2026-11-27).
+- **Open:** Domain name.
 
 ## Out of scope (for now)
 
