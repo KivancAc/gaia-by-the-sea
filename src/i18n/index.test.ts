@@ -25,6 +25,25 @@ describe('pickLanguage', () => {
   });
 });
 
+describe('pickLanguage edge cases', () => {
+  it('reads the country case-insensitively and ignores surrounding whitespace', () => {
+    for (const country of ['Tr', 'tR', ' TR', 'TR ', '\tTR\n']) expect(pickLanguage(undefined, country), JSON.stringify(country)).toBe('tr');
+  });
+  it('does not treat other codes that contain TR as Türkiye', () => {
+    for (const country of ['TUR', 'T R', 'TRX', 'T1']) expect(pickLanguage(undefined, country), country).toBe('en');
+  });
+  it('ignores a cookie with whitespace or odd casing (exact allow-list match only)', () => {
+    expect(pickLanguage(' en', 'TR')).toBe('tr');
+    expect(pickLanguage('en ', 'TR')).toBe('tr');
+    expect(pickLanguage('Tr', 'DE')).toBe('en');
+  });
+  it('falls back to the country when the cookie is empty or null', () => {
+    expect(pickLanguage('', 'TR')).toBe('tr');
+    expect(pickLanguage(null, 'TR')).toBe('tr');
+    expect(pickLanguage(null, undefined)).toBe('en');
+  });
+});
+
 function keyPaths(obj: unknown, prefix = ''): string[] {
   if (Array.isArray(obj)) return obj.flatMap((v, i) => keyPaths(v, `${prefix}[${i}]`));
   if (obj && typeof obj === 'object')

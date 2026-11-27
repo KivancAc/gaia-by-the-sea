@@ -18,5 +18,7 @@ export function spoken(t: Time, lang: Lang): string {
 
 /** Replaces {key} tokens; an unknown token is left visible so it is caught in review. */
 export function fill(template: string, vars: Record<string, string>): string {
-  return template.replace(/\{(\w+)\}/g, (whole, key: string) => vars[key] ?? whole);
+  return template.replace(/\{(\w+)\}/g, (whole, key: string) =>
+    Object.hasOwn(vars, key) ? (vars[key] as string) : whole,
+  );
 }
