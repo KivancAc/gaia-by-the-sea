@@ -33,7 +33,7 @@ Closed with one exception: Task 0.1 stays `in_progress` as an ongoing task until
 | **Status** | in_progress (ongoing) |
 | **Started** | 2026-11-27 |
 | **Files** | `docs/spec.md` |
-| **Notes** | Draft done from the kickoff conversation and the design export. 2026-11-27: booking, payment, hosting, URL slugs and contact-form copy resolved (see Task 0.3). Still **Open** in the spec: Elektraweb engine URL / parameters / embed, deposit vs. full payment, domain, CMS, gallery, table reservation, rates, placeholders, Turkish copy author, contact recipient e-mail, contact e-mail provider. Kept open as an ongoing task while Stage 1 runs; items are resolved as the owner answers them. |
+| **Notes** | Draft done from the kickoff conversation and the design export. 2026-11-27: booking, payment, hosting, URL slugs and contact-form copy resolved (see Task 0.3). 2026-12-05: Elektraweb engine URL / parameters / embed and deposit vs. full payment resolved (full payment; see Task 1.2). Still **Open** in the spec: domain, CMS, gallery, table reservation, rates, placeholders, Turkish copy author, contact recipient e-mail, contact e-mail provider. Kept open as an ongoing task while Stage 1 runs; items are resolved as the owner answers them. |
 
 ### Task 0.2 — Link the designs
 | Field | Value |
@@ -72,7 +72,7 @@ Closed with one exception: Task 0.1 stays `in_progress` as an ongoing task until
 
 **Gate (proposed, owner to confirm):** all Stage 1 pages built in TR + EN from the design, reviewed by code-reviewer / security / test-writer, build and tests pass, and the site seen working on the deployed Cloudflare Worker.
 
-Branch: `feat/home-page`, built on `stage0/stack-and-booking`. Neither is merged to `main`; nothing pushed or deployed.
+Branches: `feat/home-page`, built on `stage0/stack-and-booking`; `feat/booking-handoff`, built on `feat/home-page`. None is merged to `main`; nothing pushed or deployed.
 
 ### Task 1.1 — Home page (TR + EN) from the design
 | Field | Value |
@@ -88,8 +88,13 @@ Branch: `feat/home-page`, built on `stage0/stack-and-booking`. Neither is merged
 ### Task 1.2 — Booking hand-off config
 | Field | Value |
 |---|---|
-| **Status** | blocked |
-| **Notes** | Fill in the Elektraweb engine URL / parameters in config. Blocked on Elektraweb details (Known issue #1). |
+| **Status** | completed |
+| **Started** | 2026-12-05 (was blocked from 2026-11-27 on Elektraweb details) |
+| **Completed** | 2026-12-05 |
+| **Files** | Modified: `src/lib/booking.ts` (per-language `baseUrl`, allowed-host check, `bookingLandingUrl`, returns `null` on malformed config), `src/lib/booking.test.ts`, `src/components/BookingBar.astro` (`<noscript>` link to the engine), `src/layouts/Base.astro` + `public/nojs.css` (hide the booking form without JS), `src/components/Footer.astro` + `src/data/hotel.ts` (legal entity), `src/i18n/en.ts` + `tr.ts` (`openEngine` string), `tests/e2e/home.spec.ts`, `tests/e2e/home-edges.spec.ts`, `docs/spec.md`, `docs/decisions/2026-11-27-booking-via-elektraweb.md`, `CLAUDE.md` (booking config description). Branch `feat/booking-handoff` (from `feat/home-page`), commit `3f53072`. Not merged, not pushed. |
+| **Decisions** | Hotel's answers (2026-12-05), recorded in `docs/decisions/2026-11-27-booking-via-elektraweb.md` and `docs/spec.md`: (1) Engine at `https://gaiabythesea.rezervasyonal.com/` (TR) and `/en/` (EN), so `baseUrl` is per language. (2) Full online payment on the engine. (3) Site bookings show in Elektraweb under agency "online rezervasyon". (4) Engine opens as its own page (redirect, no iframe). (5) Parameters `checkin` / `checkout` (YYYY-MM-DD) / `adult` / `language`, taken from the engine's published deep-link template. (6) Hand-off only goes to an allow-listed host; a malformed config yields `null` and the site falls back to the engine landing page instead of building a bad URL. (7) Legal entity shown in the footer: YİSEM TURİZM VE TİCARET ANONİM ŞİRKETİ (from `hotel.ts`). |
+| **Agent validations** | code-reviewer (Fable): 0 critical, 0 important, 5 minor — all fixed. security (Fable): 0 critical, 0 high, 1 medium, 5 low — fixed: host allow-list, malformed-config fallback; not code-fixable, carried forward: MEDIUM privacy-notice content (see Task 1.4), LOW keep `hotel.ts` and i18n public-only, LOW validate `privacyUrl` / e-mail if a CMS arrives. test-writer: not run separately; tests were added with the change. |
+| **Notes** | Verified: build passes, 64 unit + 108 e2e tests pass; deep links checked by real click-through to the engine in TR and EN. Carried forward (security LOW): `src/data/hotel.ts` and `src/i18n/*` ship to the browser, so they must hold public data only; if a CMS is introduced, validate `privacyUrl` and e-mail values from it. Open with the hotel: which phone / e-mail to show (Known issue #6), currency per language (Known issue #7). |
 
 ### Task 1.3 — Contact form
 | Field | Value |
@@ -101,7 +106,7 @@ Branch: `feat/home-page`, built on `stage0/stack-and-booking`. Neither is merged
 | Field | Value |
 |---|---|
 | **Status** | pending |
-| **Notes** | TR + EN. Must name Cloudflare as a processor; transfer basis confirmed by the hotel's counsel. Replaces the `[PRIVACY LINK]` placeholder (Known issue #3). |
+| **Notes** | TR + EN. Must exist before launch (security MEDIUM from Task 1.2). Must name Cloudflare as a processor; transfer basis confirmed by the hotel's counsel. From Task 1.2 it must also name Elektraweb (`rezervasyonal.com`) and what the site passes to it (arrival/departure dates, number of adults, language), reCAPTCHA on the engine, the engine's cookies, and the bank POS used for payment. Replaces the `[PRIVACY LINK]` placeholder (Known issue #3). |
 
 ### Task 1.5 — Gallery
 | Field | Value |
@@ -113,7 +118,7 @@ Branch: `feat/home-page`, built on `stage0/stack-and-booking`. Neither is merged
 | Field | Value |
 |---|---|
 | **Status** | pending |
-| **Notes** | Needs the owner's OK (outward-facing) and the domain (Open in spec). After deploy, run e2e / CSP checks against the real Worker (Known issue #4). |
+| **Notes** | Needs the owner's OK (outward-facing) and the domain (Open in spec; Known issue #8). After deploy, run e2e / CSP checks against the real Worker (Known issue #4). |
 
 ---
 
@@ -121,11 +126,13 @@ Branch: `feat/home-page`, built on `stage0/stack-and-booking`. Neither is merged
 
 | # | Issue | Severity | Context |
 |---|---|---|---|
-| 1 | Elektraweb booking engine details (URL, parameters, embed option) unknown | medium | Blocks Task 1.2 only; the rest of the site can proceed. Open item in `docs/spec.md`. Raised 2026-11-27 (Task 0.3). |
 | 2 | Turkish copy is a draft written by Claude | medium | Needs owner/hotel approval before launch. Raised 2026-11-27 (Task 1.1). |
-| 3 | Placeholders still visible on the site: `[RATE]`, `[EMAIL]`, `[LEGAL ENTITY]`, `[PRIVACY LINK]` | medium | Must be replaced before launch; `[PRIVACY LINK]` is resolved by Task 1.4. Raised 2026-11-27 (Task 1.1). |
+| 3 | Placeholders still visible on the site: `[RATE]`, `[EMAIL]`, `[PRIVACY LINK]` | medium | Must be replaced before launch; `[PRIVACY LINK]` is resolved by Task 1.4, `[EMAIL]` depends on #6. `[LEGAL ENTITY]` filled 2026-12-05 (Task 1.2). Raised 2026-11-27 (Task 1.1). |
 | 4 | e2e tests run against `astro dev`, not the built Worker | low | CSP was verified separately against the built output. Re-check on the deployed Worker (Task 1.6). Raised 2026-11-27 (Task 1.1). |
 | 5 | Safari caps JS-set cookies at 7 days | low | The visitor's manual language choice may be forgotten sooner in Safari. Raised 2026-11-27 (Task 1.1). |
+| 6 | Which phone and e-mail to show on the site | medium | The booking engine shows +90 232 729 77 77 and bythesea@hotelsgaia.com; the design shows +90 533 429 29 55. Hotel to decide; feeds `src/data/hotel.ts` and the `[EMAIL]` placeholder (#3). Raised 2026-12-05 (Task 1.2). |
+| 7 | Currency per language for the booking engine | low | Engine supports EUR / GBP / TRY / USD, default EUR; the site currently passes no currency. Hotel to decide whether TR visitors get TRY. Config-only change. Raised 2026-12-05 (Task 1.2). |
+| 8 | Domain not decided | medium | The hotel already has www.hotelsgaia.com. Needed for `SITE_URL`, canonical host, trailing-slash policy and deploy (Task 1.6). Open in `docs/spec.md`. Raised 2026-12-05 (Task 1.2). |
 
 ---
 
@@ -134,14 +141,14 @@ Branch: `feat/home-page`, built on `stage0/stack-and-booking`. Neither is merged
 ```
 PROJECT STATUS: Gaia by the Sea
 Overall: 50% (5/10 tasks)
-Current stage: 1 — Build [IN PROGRESS] (1/6)
+Current stage: 1 — Build [IN PROGRESS] (2/6)
   In progress: 0.1 Write the spec (ongoing, Open items)
-  Next: 1.3 Contact form, 1.4 Privacy notice (KVKK)
-Blockers: 1.2 Booking hand-off config (waiting on Elektraweb details)
-Known issues: 5 (see docs/status.md)
+  Next: 1.3 Contact form, 1.4 Privacy notice (KVKK, required before launch)
+Blockers: none
+Known issues: 7 (see docs/status.md)
 ```
 
-Stage 0 closed 2026-11-27 with the exception that Task 0.1 stays open as an ongoing task. Branches `stage0/stack-and-booking` and `feat/home-page` are not merged to `main`; nothing pushed or deployed.
+Stage 0 closed 2026-11-27 with the exception that Task 0.1 stays open as an ongoing task. Branches `stage0/stack-and-booking`, `feat/home-page` and `feat/booking-handoff` are not merged to `main`; nothing pushed or deployed. (Count corrected 2026-12-05: the earlier "5/10" counted 4 completed tasks; with 1.2 done it is now 5/10: 0.2, 0.3, 0.4, 1.1, 1.2.)
 
 ## Changelog
 
@@ -152,3 +159,4 @@ Stage 0 closed 2026-11-27 with the exception that Task 0.1 stays open as an ongo
 | 2026-11-27 | Task 0.3 completed (branch `stage0/stack-and-booking`): booking + payment via Elektraweb redirect hand-off, Astro static on Cloudflare Pages free plan, translated slugs, no visitor e-mail copy; architect approved with changes, all applied. Task 0.1 spec partly resolved. Known issue #1 added (Elektraweb engine details). Next: Task 0.4 scaffold. |
 | 2026-11-27 | Tasks 0.2 and 0.4 completed (Astro 7 + `@astrojs/cloudflare` on Workers static assets, TS strictest, Vitest, Playwright). Stage 0 closed with 0.1 kept open as ongoing. Stage 1 — Build started; Task 1.1 home page (TR + EN) completed on `feat/home-page` (commit `9f04bf6`), code-reviewer and security findings fixed, test-writer running. Tasks 1.2–1.6 added (1.2 blocked). Known issues #2–#5 added. Not merged, pushed or deployed. |
 | 2026-11-27 | Task 1.1: test-writer finished (+29 unit, +32 e2e tests; fixed `fill()` inherited-property bug in `src/i18n/format.ts` with `Object.hasOwn`); now 57 unit + 106 e2e tests pass, build clean. Stage 1 gate added as a proposal (owner to confirm). Task 0.4 validations confirmed as covered by the Task 1.1 reviews. |
+| 2026-12-05 | Task 1.2 booking hand-off completed (branch `feat/booking-handoff`, commit `3f53072`; not merged or pushed): hotel's Elektraweb answers applied (per-language engine URL on `gaiabythesea.rezervasyonal.com`, `checkin`/`checkout`/`adult`/`language` deep link, full payment, redirect not iframe, legal entity in footer); host allow-list and malformed-config fallback; no-JS link to the engine. code-reviewer 0/0/5 minor (fixed), security 0/0/1 medium/5 low (code items fixed; privacy-notice content carried to Task 1.4). 64 unit + 108 e2e pass. Known issue #1 resolved and removed, #3 updated (legal entity filled); #6 phone/e-mail choice, #7 engine currency, #8 domain added. Task 0.1 notes updated; blocker cleared. |

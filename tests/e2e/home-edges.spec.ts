@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { hotelToday, nextDay } from '../../src/lib/booking';
+import { bookingConfig, bookingLandingUrl, hotelToday, nextDay } from '../../src/lib/booking';
 import { t } from '../../src/i18n';
 
 for (const lang of ['en', 'tr'] as const) {
@@ -53,25 +53,16 @@ for (const lang of ['en', 'tr'] as const) {
         await expect(page.locator('#leave')).toHaveAttribute('aria-invalid', 'false');
       });
 
-      test('the not-yet-online notice with the phone appears inside the status live region', async ({ page }) => {
-        const status = page.locator('#book [role=status]');
-        await expect(status.locator('[data-booking-notice]')).toBeHidden();
+      test('an invalid stay never leaves the page and shows no notice', async ({ page }) => {
+        let handedOff = false;
+        await page.route(`https://${bookingConfig.host}/**`, (r) => { handedOff = true; return r.fulfill({ body: 'engine' }); });
         await page.fill('#arrive', '2099-07-10');
-        await page.fill('#leave', '2099-07-12');
-        await page.locator('#book button[type=submit]').click();
-        await expect(status).toContainText(s.booking.notYetOnline);
-        await expect(status.locator('a[href^="tel:"]')).toBeVisible();
-      });
-
-      test('the notice is hidden again when a later submit has errors', async ({ page }) => {
-        await page.fill('#arrive', '2099-07-10');
-        await page.fill('#leave', '2099-07-12');
-        await page.locator('#book button[type=submit]').click();
-        await expect(page.locator('[data-booking-notice]')).toBeVisible();
         await page.fill('#leave', '2099-07-09');
         await page.locator('#book button[type=submit]').click();
-        await expect(page.locator('[data-booking-notice]')).toBeHidden();
         await expect(page.locator('#leave-error')).toBeVisible();
+        await expect(page.locator('[data-booking-notice]')).toBeHidden();
+        expect(handedOff).toBe(false);
+        expect(new URL(page.url()).pathname).toBe(`/${lang}/`);
       });
 
       test('rule 2: guests offers exactly one or two adults, two by default', async ({ page }) => {
@@ -98,11 +89,8 @@ for (const lang of ['en', 'tr'] as const) {
       });
     });
 
-    test('phone links are at least 44px tall (footer and booking notice)', async ({ page }) => {
-      await page.fill('#arrive', '2099-07-10');
-      await page.fill('#leave', '2099-07-12');
-      await page.locator('#book button[type=submit]').click();
-      for (const sel of ['footer a[href^="tel:"]', '[data-booking-notice] a[href^="tel:"]']) {
+    test('the footer phone link is at least 44px tall', async ({ page }) => {
+      for (const sel of ['footer a[href^="tel:"]']) {
         const box = await page.locator(sel).boundingBox();
         expect(box, sel).not.toBeNull();
         expect(box!.height, sel).toBeGreaterThanOrEqual(44);
@@ -167,4 +155,21 @@ test.describe('404 page', () => {
       await expect(page.locator('main h1')).toHaveText(t('en').notFound.title);
     }
   });
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  for (const lang of ['en', 'tr'] as const) {
+    test(`/${lang}/ links the booking engine's ${lang} landing page`, async ({ page }) => {
+      await page.goto(`/${lang}/`);
+      await expect(page.locator(`#book a[href="${bookingLandingUrl(lang)}"]`)).toHaveText(t(lang).booking.openEngine);
+      // The form can't hand off without JS, so it is hidden and the link is the only control.
+      await expect(page.locator('.booking-form')).toBeHidden();
+    });
+  }
+});
+
+test('the legal entity is shown in the footer and marked Turkish on the English page', async ({ page }) => {
+  await page.goto('/en/');
+  await expect(page.locator('footer .legal span[lang="tr"]')).toHaveText('YİSEM TURİZM VE TİCARET ANONİM ŞİRKETİ');
 });

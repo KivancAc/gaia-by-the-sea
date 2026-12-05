@@ -5,24 +5,37 @@ import type { Lang } from '../i18n';
  * Hand-off to the hotel's Elektraweb online-reservation engine
  * (docs/decisions/2026-11-27-booking-via-elektraweb.md).
  *
- * Everything Elektraweb-specific lives in this config. Its URL and parameter
- * names are not known yet (brain follow-up / docs/status.md known issue #1):
- * while `baseUrl` is null, buildBookingUrl returns null and the booking bar
- * shows the reservations phone number instead.
+ * Everything Elektraweb-specific lives in this config. Values come from the engine's own
+ * published deep-link template (schema.org ReserveAction on gaiabythesea.rezervasyonal.com,
+ * checked 2026-12-05): checkin / checkout as YYYY-MM-DD, adult, language. The engine serves
+ * Turkish at its root and English under /en/ (/tr/ is a 404), so the base URL is per language;
+ * `language` is sent as well because the root otherwise follows the browser's language.
+ * If `baseUrl` is null, buildBookingUrl returns null and the booking bar shows the phone number.
  */
 export const bookingConfig: {
-  baseUrl: string | null;
-  /** UNCONFIRMED placeholders: replace with Elektraweb's real parameter names before setting baseUrl. */
+  baseUrl: Record<Lang, string> | null;
+  /** The only host a hand-off may go to, so a bad config can never become an open redirect. */
+  host: string;
+  /** Dates are always sent as ISO YYYY-MM-DD, which the engine expects. */
   params: { arrival: string; departure: string; adults: string; lang: string };
-  /** Date format the engine expects; only ISO YYYY-MM-DD is implemented so far. */
-  dateFormat: 'iso';
   langCodes: Record<Lang, string>;
 } = {
-  baseUrl: null,
-  params: { arrival: 'checkin', departure: 'checkout', adults: 'adults', lang: 'lang' },
-  dateFormat: 'iso',
+  baseUrl: {
+    tr: 'https://gaiabythesea.rezervasyonal.com/',
+    en: 'https://gaiabythesea.rezervasyonal.com/en/',
+  },
+  host: 'gaiabythesea.rezervasyonal.com',
+  params: { arrival: 'checkin', departure: 'checkout', adults: 'adult', lang: 'language' },
   langCodes: { tr: 'tr', en: 'en' },
 };
+
+/** The engine's landing page in `lang` (the no-JS fallback), or null while unconfigured. */
+export function bookingLandingUrl(lang: Lang, config = bookingConfig): string | null {
+  const base = config.baseUrl?.[lang];
+  if (!base || !URL.canParse(base)) return null; // a malformed config falls back to the phone notice
+  const url = new URL(base);
+  return url.protocol === 'https:' && url.hostname === config.host ? url.toString() : null;
+}
 
 export type BookingRequest = { arrival: string; departure: string; adults: number; lang: Lang };
 
@@ -72,11 +85,11 @@ export function validateBooking(
 
 /** Returns the engine URL, or null while the engine is not configured. */
 export function buildBookingUrl(req: BookingRequest, config = bookingConfig): string | null {
-  if (!config.baseUrl) return null;
-  // Defence in depth: never hand off malformed dates or to a non-https target.
+  const base = bookingLandingUrl(req.lang, config);
+  if (!base) return null;
+  // Defence in depth: never hand off malformed dates (bad targets are refused above).
   if (!isRealDate(req.arrival) || !isRealDate(req.departure)) return null;
-  const url = new URL(config.baseUrl);
-  if (url.protocol !== 'https:') return null;
+  const url = new URL(base);
   url.searchParams.set(config.params.arrival, req.arrival);
   url.searchParams.set(config.params.departure, req.departure);
   url.searchParams.set(config.params.adults, String(req.adults === 1 ? 1 : 2));

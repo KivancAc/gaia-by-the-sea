@@ -28,7 +28,8 @@ export const hotel = {
   checkIn: { h: 15, m: 0 } as Time,
   checkOut: { h: 12, m: 0 } as Time,
   rateFrom: null as string | null,
-  legalEntity: null as string | null,
+  /** Official company name, as supplied by the hotel (2026-12-05). */
+  legalEntity: 'YİSEM TURİZM VE TİCARET ANONİM ŞİRKETİ' as string | null,
   privacyUrl: null as string | null,
   timezone: 'Europe/Istanbul',
   /** <meta name="theme-color">: the stucco token (a meta tag can't read CSS variables). */

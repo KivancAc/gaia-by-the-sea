@@ -8,4 +8,4 @@ Alternatives:
 Consequences:
 - The site has no database for bookings, and has no PCI scope on our side.
 - The booking step's look and URL are controlled by Elektraweb, not by us; we only style the hand-off.
-- Still to confirm with the hotel / Elektraweb: the engine's URL, which query parameters it accepts (dates, adults, language, room type), whether it can be embedded (iframe) or must be a redirect/new tab, and whether a conversion can be tracked back to the site.
+- Confirmed 2026-12-05 (hotel's answers + live check): engine at `https://gaiabythesea.rezervasyonal.com/` (TR) and `/en/` (EN); parameters `checkin`, `checkout` (YYYY-MM-DD), `adult`, `language`, optionally `currency`; it opens as its own page (redirect, no iframe); full payment online; site bookings show in Elektraweb under the agency "online rezervasyon", so they can be counted without analytics on our side.

@@ -66,7 +66,7 @@ src/
 - Indexing: only a build with `INDEXABLE=true` and `SITE_URL` set is indexable (the config refuses `INDEXABLE` without `SITE_URL`); every other build is `noindex`. `wrangler.jsonc` turns off `*.workers.dev` and preview URLs and Workers logging.
 
 **Booking hand-off**
-- Components never build Elektraweb URLs; they call `buildBookingUrl({arrival, departure, adults, lang})`. Base URL, parameter names, date format, language codes and hotel id live in one config object, so Elektraweb's answers change config only.
+- Components never build Elektraweb URLs; they call `buildBookingUrl({arrival, departure, adults, lang})`. Per-language base URLs, the allowed engine host, parameter names and language codes live in one config object, so Elektraweb's answers change config only.
 - Runs in the browser; holds no secrets. "Arrival not in the past" uses the Europe/Istanbul date.
 - Redirect (same tab, or new tab if Elektraweb requires), not an iframe, unless Elektraweb confirms embedding works on iOS Safari and with 3-D Secure. Without JS, a plain link to the engine's landing page in the page's language.
 - No tracking parameters or cross-domain analytics until consent and analytics are decided.

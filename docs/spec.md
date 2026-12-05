@@ -13,7 +13,7 @@ Users:
 2. **International guests**, reading in English: same goals.
 3. **Hotel staff**: they receive bookings and contact-form messages.
 
-- Today the hotel uses **Elektraweb** as PMS / channel manager and sells on Booking.com and other OTAs.
+- Today the hotel uses **Elektraweb** as PMS / channel manager, sells on Booking.com and other OTAs, and takes bookings by phone, e-mail and WhatsApp (hotel, 2026-12-05).
 - Existing assets: none apart from the design (no existing site; domain not stated).
 
 ## Core features
@@ -28,9 +28,10 @@ Users:
 3. **Booking.** The visitor enters arrival date, departure date and number of guests (one or two adults) in the booking bar, then is handed to the hotel's **Elektraweb online-reservation engine**, which shows availability and price, takes the booking and takes payment (decision: `docs/decisions/2026-11-27-booking-via-elektraweb.md`).
    - The site stores no availability, rates or bookings.
    - The hand-off passes arrival date, departure date, adults and the page language, as far as the engine's URL accepts them. The site validates the dates (business rule 9) before handing off.
-   - Payment is online at booking (deposit or full), taken by the Elektraweb engine through the hotel's bank virtual POS. Card data never reaches our site.
-   - **Open:** The engine's URL and accepted parameters; embed (iframe) or redirect / new tab.
-   - **Open:** Deposit or full payment, and its amount (set in Elektraweb by the hotel).
+   - Engine: `https://gaiabythesea.rezervasyonal.com/` (Turkish) and `/en/` (English). The hand-off is a redirect, never an iframe. It sends `checkin`, `checkout` (YYYY-MM-DD), `adult` and `language`; the engine also accepts `currency`, which the site does not send yet (hotel, 2026-12-05; parameters from the engine's published deep-link template, verified by a real click-through).
+   - Payment is **full payment online** at booking, taken by the Elektraweb engine. Card data never reaches our site (hotel, 2026-12-05).
+   - Bookings from the site appear in Elektraweb under the separate agency "online rezervasyon", so the hotel can tell them apart.
+   - **Open:** Which currency each language should open the engine in (it offers EUR, GBP, TRY, USD; its default is EUR).
    - **Open:** Can the visitor pick a specific suite type (Garden / Sea-view) before the hand-off?
 4. **Contact form.** The visitor sends name, e-mail, phone (optional) and a message. The hotel receives it by e-mail; the visitor sees a confirmation on screen. Invalid or missing required fields show a written error next to the field.
    - The visitor does not receive an e-mail copy (so the form can't be used to spam third parties); the on-screen confirmation is the receipt.
@@ -57,7 +58,8 @@ Facts shown on the site, taken from the design. They must be correct in both lan
 
 - **Open:** Room rates ("From [RATE] a night" in the design) and currency per language (TRY / EUR?), minimum stay, seasonal opening dates, cancellation policy.
 - **Open:** Maximum booking window (how far ahead visitors can book).
-- **Open:** Placeholders in the design still to be supplied: reservations e-mail, legal entity, privacy notice link. (Photos, phone and Instagram are now in the design.)
+- Legal entity: YİSEM TURİZM VE TİCARET ANONİM ŞİRKETİ (hotel, 2026-12-05).
+- **Open:** Placeholders still to be supplied: reservations e-mail, privacy notice link. The booking engine shows `bythesea@hotelsgaia.com` and `+90 232 729 77 77`; the design shows `+90 533 429 29 55`. Which do we show?
 
 ## Roles and permissions
 
@@ -72,7 +74,7 @@ Facts shown on the site, taken from the design. They must be correct in both lan
 - Payment card data must never touch our servers. Online payment happens on the Elektraweb engine, not on our site.
 - The site needs a privacy notice (KVKK aydınlatma metni) in both languages, and a cookie consent banner shown before any non-essential cookies or analytics load.
 - Visitor location is used only to choose the language. It is not stored beyond the language choice.
-- **Open:** Legal entity name for the footer and privacy notice; analytics tool, if any.
+- **Open:** Analytics tool, if any.
 
 ## Scale and constraints
 

@@ -37,6 +37,7 @@ export const en = {
     errDepartureMissing: 'Choose a departure date.',
     errDepartureOrder: 'The departure date must be after the arrival date.',
     notYetOnline: 'Online booking opens soon. Until then, call us on',
+    openEngine: 'Check availability and book on our reservations site',
   },
   intro: {
     text: 'Gaia sits in a quiet bay at Şifne, ten minutes from Alaçatı. Eleven white villas stand around an olive tree that has been here for five hundred years. You swim from the wharf, eat by the water and sleep with the doors open.',
