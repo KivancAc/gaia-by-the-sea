@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { bookingConfig, buildBookingUrl, hotelToday, nextDay, validateBooking } from './booking';
+import { bookingConfig, bookingLandingUrl, buildBookingUrl, hotelToday, nextDay, validateBooking } from './booking';
+
+/** Same engine URL for both languages, for tests that are not about the per-language split. */
+const both = (u: string) => ({ tr: u, en: u });
+/** Test configs point at engine.example, so they must allow that host. */
+const testHost = 'engine.example';
 
 // 2026-06-10 22:30 UTC is already 2026-06-11 01:30 in Istanbul (UTC+3).
 const lateEvening = new Date('2026-06-10T22:30:00Z');
@@ -45,20 +50,20 @@ describe('buildBookingUrl', () => {
     expect(buildBookingUrl(req, { ...bookingConfig, baseUrl: null })).toBeNull();
   });
   it('builds the URL from config only', () => {
-    const url = buildBookingUrl(req, { ...bookingConfig, baseUrl: 'https://engine.example/hotel?id=7' });
-    expect(url).toBe('https://engine.example/hotel?id=7&checkin=2026-07-01&checkout=2026-07-04&adults=2&lang=tr');
+    const url = buildBookingUrl(req, { ...bookingConfig, host: testHost, baseUrl: both('https://engine.example/hotel?id=7') });
+    expect(url).toBe('https://engine.example/hotel?id=7&checkin=2026-07-01&checkout=2026-07-04&adult=2&language=tr');
   });
   it('only ever sends one or two adults', () => {
-    const cfg = { ...bookingConfig, baseUrl: 'https://engine.example/' };
-    expect(buildBookingUrl({ ...req, adults: 5 }, cfg)).toContain('adults=2');
-    expect(buildBookingUrl({ ...req, adults: 1 }, cfg)).toContain('adults=1');
+    const cfg = { ...bookingConfig, host: testHost, baseUrl: both('https://engine.example/') };
+    expect(buildBookingUrl({ ...req, adults: 5 }, cfg)).toContain('adult=2');
+    expect(buildBookingUrl({ ...req, adults: 1 }, cfg)).toContain('adult=1');
   });
   it('refuses malformed dates and non-https engines', () => {
-    const cfg = { ...bookingConfig, baseUrl: 'https://engine.example/' };
+    const cfg = { ...bookingConfig, host: testHost, baseUrl: both('https://engine.example/') };
     expect(buildBookingUrl({ ...req, arrival: 'x' }, cfg)).toBeNull();
     expect(buildBookingUrl({ ...req, departure: '2026-13-01' }, cfg)).toBeNull();
-    expect(buildBookingUrl(req, { ...cfg, baseUrl: 'http://engine.example/' })).toBeNull();
-    expect(buildBookingUrl(req, { ...cfg, baseUrl: 'javascript:alert(1)//' })).toBeNull();
+    expect(buildBookingUrl(req, { ...cfg, baseUrl: both('http://engine.example/') })).toBeNull();
+    expect(buildBookingUrl(req, { ...cfg, baseUrl: both('javascript:alert(1)//') })).toBeNull();
   });
 });
 
@@ -136,27 +141,63 @@ describe('edge cases: validateBooking (rule 9)', () => {
 });
 
 describe('edge cases: buildBookingUrl', () => {
-  const cfg = { ...bookingConfig, baseUrl: 'https://engine.example/' };
+  const cfg = { ...bookingConfig, host: testHost, baseUrl: both('https://engine.example/') };
   const req = { arrival: '2026-07-01', departure: '2026-07-04', adults: 2, lang: 'en' as const };
 
   it('rule 2: any adult count other than one becomes two', () => {
     for (const adults of [0, -1, 3, Number.NaN]) {
-      expect(new URL(buildBookingUrl({ ...req, adults }, cfg) ?? '').searchParams.get('adults'), String(adults)).toBe('2');
+      expect(new URL(buildBookingUrl({ ...req, adults }, cfg) ?? '').searchParams.get('adult'), String(adults)).toBe('2');
     }
   });
   it('maps the page language through the config’s language codes', () => {
     const url = buildBookingUrl(req, { ...cfg, langCodes: { tr: 'TR', en: 'EN-GB' } });
-    expect(new URL(url ?? '').searchParams.get('lang')).toBe('EN-GB');
+    expect(new URL(url ?? '').searchParams.get('language')).toBe('EN-GB');
   });
   it('uses the parameter names from config only', () => {
     const url = buildBookingUrl(req, { ...cfg, params: { arrival: 'a', departure: 'd', adults: 'p', lang: 'l' } });
     expect(url).toBe('https://engine.example/?a=2026-07-01&d=2026-07-04&p=2&l=en');
   });
   it('overwrites a same-named parameter already in the base URL instead of sending it twice', () => {
-    const url = buildBookingUrl(req, { ...cfg, baseUrl: 'https://engine.example/?lang=xx' });
-    expect(new URL(url ?? '').searchParams.getAll('lang')).toEqual(['en']);
+    const url = buildBookingUrl(req, { ...cfg, baseUrl: both('https://engine.example/?language=xx') });
+    expect(new URL(url ?? '').searchParams.getAll('language')).toEqual(['en']);
   });
   it('refuses impossible dates such as 29 February in a non-leap year', () => {
     expect(buildBookingUrl({ ...req, arrival: '2027-02-29' }, cfg)).toBeNull();
+  });
+});
+
+describe('the configured Elektraweb engine', () => {
+  const req = { arrival: '2027-06-10', departure: '2027-06-13', adults: 2 };
+
+  it('sends Turkish visitors to the engine root with language=tr', () => {
+    expect(buildBookingUrl({ ...req, lang: 'tr' })).toBe(
+      'https://gaiabythesea.rezervasyonal.com/?checkin=2027-06-10&checkout=2027-06-13&adult=2&language=tr',
+    );
+  });
+  it('sends English visitors to /en/ with language=en', () => {
+    expect(buildBookingUrl({ ...req, adults: 1, lang: 'en' })).toBe(
+      'https://gaiabythesea.rezervasyonal.com/en/?checkin=2027-06-10&checkout=2027-06-13&adult=1&language=en',
+    );
+  });
+  it('never uses the engine’s /tr/ path, which is a 404', () => {
+    expect(buildBookingUrl({ ...req, lang: 'tr' })).not.toContain('/tr/');
+    expect(bookingLandingUrl('tr')).not.toContain('/tr/');
+  });
+  it('gives a landing page per language for the no-JS fallback', () => {
+    expect(bookingLandingUrl('tr')).toBe('https://gaiabythesea.rezervasyonal.com/');
+    expect(bookingLandingUrl('en')).toBe('https://gaiabythesea.rezervasyonal.com/en/');
+  });
+  it('has no landing page while unconfigured or when the URL is not https', () => {
+    expect(bookingLandingUrl('en', { ...bookingConfig, baseUrl: null })).toBeNull();
+    expect(bookingLandingUrl('en', { ...bookingConfig, host: testHost, baseUrl: both('http://engine.example/') })).toBeNull();
+  });
+  it('refuses any host other than the configured engine (no open redirect)', () => {
+    expect(bookingLandingUrl('en', { ...bookingConfig, baseUrl: both('https://evil.example/') })).toBeNull();
+    expect(bookingLandingUrl('en', { ...bookingConfig, baseUrl: both('https://gaiabythesea.rezervasyonal.com.evil.example/') })).toBeNull();
+    expect(buildBookingUrl({ ...req, lang: 'en' }, { ...bookingConfig, baseUrl: both('https://evil.example/') })).toBeNull();
+  });
+  it('returns null instead of throwing on a malformed base URL', () => {
+    expect(bookingLandingUrl('en', { ...bookingConfig, baseUrl: both('gaiabythesea.rezervasyonal.com') })).toBeNull();
+    expect(buildBookingUrl({ ...req, lang: 'tr' }, { ...bookingConfig, baseUrl: both('not a url') })).toBeNull();
   });
 });

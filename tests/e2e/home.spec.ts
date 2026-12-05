@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { bookingConfig, bookingLandingUrl } from '../../src/lib/booking';
 
 for (const lang of ['en', 'tr'] as const) {
   test.describe(`home /${lang}/`, () => {
@@ -37,11 +38,16 @@ for (const lang of ['en', 'tr'] as const) {
       await expect(page.locator('#leave')).toHaveAttribute('aria-invalid', 'true');
     });
 
-    test('booking bar shows the phone while the engine is not configured', async ({ page }) => {
+    test('booking bar hands off to the Elektraweb engine with dates, adults and language', async ({ page }) => {
+      // Never hit the real engine from tests: answer its requests locally.
+      await page.route(`https://${bookingConfig.host}/**`, (r) => r.fulfill({ body: 'engine stub' }));
       await page.fill('#arrive', '2099-07-10');
       await page.fill('#leave', '2099-07-12');
+      await page.selectOption('#guests', '1');
       await page.locator('#book button[type=submit]').click();
-      await expect(page.locator('[data-booking-notice] a[href^="tel:"]')).toBeVisible();
+      await expect(page).toHaveURL(`${bookingLandingUrl(lang)}?checkin=2099-07-10&checkout=2099-07-12&adult=1&language=${lang}`);
+      // Proves the stub answered, so the real engine was never loaded.
+      await expect(page.locator('body')).toHaveText('engine stub');
     });
 
     test('language switch goes to the other language and remembers it', async ({ page, context }) => {

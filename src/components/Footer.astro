@@ -35,7 +35,9 @@ const year = new Date().getFullYear();
     <div class="legal caption raffia">
       <p>© {year} {hotel.name}</p>
       <p>
-        <span class="placeholder">{hotel.legalEntity ?? '[LEGAL ENTITY]'}</span>{' · '}{hotel.privacyUrl
+        {hotel.legalEntity
+          ? <span lang="tr">{hotel.legalEntity}</span>
+          : <span class="placeholder">[LEGAL ENTITY]</span>}{' · '}{hotel.privacyUrl
           ? <a href={hotel.privacyUrl}>{s.privacy}</a>
           : <span class="placeholder">[PRIVACY LINK]</span>}
       </p>

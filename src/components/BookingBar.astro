@@ -1,14 +1,16 @@
 ---
 import { hotel } from '../data/hotel';
 import { t, type Lang } from '../i18n';
+import { bookingLandingUrl } from '../lib/booking';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t(lang).booking;
+const landing = bookingLandingUrl(lang);
 ---
 <section id="book" aria-label={s.label} class="booking">
   <!-- Fields have no `name`, so without JS no stay dates ever reach a URL or a log;
-       the <noscript> notice gives the phone number instead. -->
+       the <noscript> notice links the engine's landing page (or gives the phone if unconfigured). -->
   <form
     class="container booking-form"
     novalidate
@@ -46,7 +48,9 @@ const s = t(lang).booking;
   </div>
   <noscript>
     <p class="container status"><span class="caption">
-      {s.notYetOnline} <a href={`tel:${hotel.phone.tel}`}>{hotel.phone.display}</a>
+      {landing
+        ? <a href={landing}>{s.openEngine}</a>
+        : <>{s.notYetOnline} <a href={`tel:${hotel.phone.tel}`}>{hotel.phone.display}</a></>}
     </span></p>
   </noscript>
 </section>

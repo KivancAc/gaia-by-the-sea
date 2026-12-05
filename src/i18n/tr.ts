@@ -41,6 +41,7 @@ export const tr: Strings = {
     errDepartureMissing: 'Bir çıkış tarihi seçin.',
     errDepartureOrder: 'Çıkış tarihi giriş tarihinden sonra olmalı.',
     notYetOnline: 'Online rezervasyon yakında açılıyor. O zamana kadar bizi arayın:',
+    openEngine: 'Müsaitlik ve rezervasyon için rezervasyon sitemize gidin',
   },
   intro: {
     text: 'Gaia, Alaçatı’ya on dakika uzaklıkta, Şifne’de sakin bir koyda. On bir beyaz villa, beş yüz yıldır burada duran bir zeytin ağacının çevresinde. İskeleden denize girer, suyun kenarında yemek yer, kapılar açık uyursunuz.',
