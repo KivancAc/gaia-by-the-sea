@@ -1,0 +1,40 @@
+---
+import { t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const s = t(Astro.props.lang).intro;
+---
+<section class="container intro">
+  <p class="intro-text">{s.text}</p>
+  <div class="pillars">
+    {s.pillars.map((p) => (
+      <div class="pillar">
+        <h2 class="label eyebrow-olive">{p.title}</h2>
+        <p>{p.body}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .intro { padding-top: 96px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 64px; }
+  .intro-text {
+    max-width: 820px;
+    font-family: var(--font-serif);
+    font-size: 36px;
+    line-height: 1.15;
+    text-wrap: pretty;
+  }
+  @media (max-width: 600px) { .intro-text { font-size: 30px; } }
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 48px;
+  }
+  .pillar {
+    border-top: 1px solid var(--hairline);
+    padding-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+</style>

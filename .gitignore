@@ -26,3 +26,14 @@ __pycache__/
 
 # Claude Code: local pointer to the private brain
 CLAUDE.local.md
+
+# Astro / Cloudflare / Playwright
+.astro/
+.wrangler/
+test-results/
+playwright-report/
+
+# Cloudflare local secrets
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

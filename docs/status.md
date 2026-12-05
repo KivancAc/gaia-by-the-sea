@@ -1,7 +1,7 @@
 # Gaia by the Sea — Project status
 
 **Created:** 2026-11-27
-**Current stage:** Stage 0 — Definition
+**Current stage:** Stage 1 — Build
 
 Maintained by the `plan` agent. Task format:
 
@@ -20,25 +20,29 @@ Maintained by the `plan` agent. Task format:
 
 ---
 
-## Stage 0 — Definition
+## Stage 0 — Definition — COMPLETED 2026-11-27 (with exception: spec Open items)
 
 **Gate:** `docs/spec.md` and the Stack / Architecture sections of `CLAUDE.md` are filled in and reviewed by `architect`.
+
+**Summary:** Spec drafted, designs linked, stack chosen (Astro on Cloudflare Workers static assets, Elektraweb booking hand-off) and the project scaffolded.
+Closed with one exception: Task 0.1 stays `in_progress` as an ongoing task until the spec's remaining Open items are resolved. None of them block Stage 1. **Next stage:** Stage 1 — Build.
 
 ### Task 0.1 — Write the spec
 | Field | Value |
 |---|---|
-| **Status** | in_progress |
+| **Status** | in_progress (ongoing) |
 | **Started** | 2026-11-27 |
 | **Files** | `docs/spec.md` |
-| **Notes** | Draft done from the kickoff conversation and the design export. 2026-11-27: booking, payment, hosting, URL slugs and contact-form copy resolved (see Task 0.3). Still **Open** in the spec: Elektraweb engine URL / parameters / embed, deposit vs. full payment, domain, CMS, gallery, table reservation, rates, placeholders, Turkish copy author, contact recipient e-mail. None of these block scaffolding. |
+| **Notes** | Draft done from the kickoff conversation and the design export. 2026-11-27: booking, payment, hosting, URL slugs and contact-form copy resolved (see Task 0.3). Still **Open** in the spec: Elektraweb engine URL / parameters / embed, deposit vs. full payment, domain, CMS, gallery, table reservation, rates, placeholders, Turkish copy author, contact recipient e-mail, contact e-mail provider. Kept open as an ongoing task while Stage 1 runs; items are resolved as the owner answers them. |
 
 ### Task 0.2 — Link the designs
 | Field | Value |
 |---|---|
-| **Status** | in_progress |
+| **Status** | completed |
 | **Started** | 2026-11-27 |
+| **Completed** | 2026-11-27 |
 | **Files** | `docs/design/README.md`, `docs/design/export-2026-11-27/` |
-| **Notes** | Claude Design page links and screen list in `docs/design/README.md`. |
+| **Notes** | `docs/design/README.md` links the Claude Design canvas (https://claude.ai/code/artifact/3a134c78-dd61-45ca-abf9-a997a021f815), lists the screens and records the deliberate differences between the build and the design. |
 
 ### Task 0.3 — Choose the stack and architecture
 | Field | Value |
@@ -54,8 +58,62 @@ Maintained by the `plan` agent. Task format:
 ### Task 0.4 — Scaffold the project
 | Field | Value |
 |---|---|
+| **Status** | completed |
+| **Started** | 2026-11-27 |
+| **Completed** | 2026-11-27 |
+| **Files** | Created: `package.json`, `astro.config.mjs`, `tsconfig.json`, `wrangler.jsonc`, `public/_headers`, Vitest and Playwright configs. Modified: `CLAUDE.md` (Commands, Code style). |
+| **Decisions** | Astro 7 + `@astrojs/cloudflare`, which deploys to Cloudflare **Workers with static assets** (Cloudflare's successor to Pages; same free plan and architecture). Recorded as an update in `docs/decisions/2026-11-27-astro-on-cloudflare-pages.md`. TypeScript `strictest`, Vitest for unit tests, Playwright for e2e. |
+| **Agent validations** | Covered by the Task 1.1 reviews (scaffold and home page reviewed together): code-reviewer and security (Fable). No separate scaffold review was done. |
+| **Notes** | `wrangler.jsonc`: logging off, no workers.dev and no preview URLs (security finding, see Task 1.1). |
+
+---
+
+## Stage 1 — Build — IN PROGRESS (started 2026-11-27)
+
+**Gate (proposed, owner to confirm):** all Stage 1 pages built in TR + EN from the design, reviewed by code-reviewer / security / test-writer, build and tests pass, and the site seen working on the deployed Cloudflare Worker.
+
+Branch: `feat/home-page`, built on `stage0/stack-and-booking`. Neither is merged to `main`; nothing pushed or deployed.
+
+### Task 1.1 — Home page (TR + EN) from the design
+| Field | Value |
+|---|---|
+| **Status** | completed |
+| **Started** | 2026-11-27 |
+| **Completed** | 2026-11-27 |
+| **Files** | Created: `src/**` — components, layouts, `src/pages/[lang]/index.astro`, `src/pages/index.ts` (on-demand language-pick route), `src/pages/404.astro`, `src/data/hotel.ts`, `src/i18n/*`, `src/lib/booking.ts`, `src/lib/securityHeaders.ts`, `src/styles/*`; `tests/e2e/home.spec.ts`. Commit `9f04bf6` on `feat/home-page`. |
+| **Decisions** | Security hardening from review: `INDEXABLE` flag controls indexing; Worker sets security headers (`src/lib/securityHeaders.ts`); JSON-LD output is escaped; no-JS booking works without putting data in the URL; booking hand-off accepts https targets only; CSP extended as needed. |
+| **Agent validations** | code-reviewer (Fable): 0 critical, 9 important, 11 minor — all important and nearly all minor fixed. security (Fable): 0 critical/high, 2 medium, 6 low — all fixed (`wrangler.jsonc` logging off + no workers.dev/preview URLs, `INDEXABLE` flag, `.dev.vars` ignored, Worker security headers, JSON-LD escaping, no-JS booking without URL data, https-only hand-off, CSP additions). test-writer: added 29 unit + 32 e2e tests (`src/lib/booking.test.ts`, `src/i18n/index.test.ts`, `src/i18n/format.test.ts`, new `tests/e2e/home-edges.spec.ts`); found 1 real bug, fixed: `fill()` in `src/i18n/format.ts` returned inherited Object properties for tokens like `{constructor}` (now uses `Object.hasOwn`). |
+| **Notes** | Verified before test-writer: build clean; 21 unit + 42 e2e tests pass at 1440px and 360px; `/` redirects checked with real requests; CSP checked against the built output in Chromium; screenshots reviewed against the design. After test-writer: build clean, 57 unit + 106 e2e tests pass. Follow-ups: Turkish copy and placeholders need owner input (Known issues #2, #3); e2e runs against `astro dev` (Known issue #4); Safari cookie cap (Known issue #5). |
+
+### Task 1.2 — Booking hand-off config
+| Field | Value |
+|---|---|
+| **Status** | blocked |
+| **Notes** | Fill in the Elektraweb engine URL / parameters in config. Blocked on Elektraweb details (Known issue #1). |
+
+### Task 1.3 — Contact form
+| Field | Value |
+|---|---|
 | **Status** | pending |
-| **Notes** | **Next step.** Fill in the Commands and Code style sections of `CLAUDE.md`; scaffold Astro; first build and test pass. |
+| **Notes** | `/api/contact` on-demand route with Turnstile and abuse controls from `CLAUDE.md`. E-mail provider and recipient address are still Open in the spec. Touches data, so needs security review. |
+
+### Task 1.4 — Privacy notice (KVKK) page
+| Field | Value |
+|---|---|
+| **Status** | pending |
+| **Notes** | TR + EN. Must name Cloudflare as a processor; transfer basis confirmed by the hotel's counsel. Replaces the `[PRIVACY LINK]` placeholder (Known issue #3). |
+
+### Task 1.5 — Gallery
+| Field | Value |
+|---|---|
+| **Status** | pending |
+| **Notes** | Not designed yet; gallery is an Open item in the spec. Needs a design before building. |
+
+### Task 1.6 — Deploy to Cloudflare
+| Field | Value |
+|---|---|
+| **Status** | pending |
+| **Notes** | Needs the owner's OK (outward-facing) and the domain (Open in spec). After deploy, run e2e / CSP checks against the real Worker (Known issue #4). |
 
 ---
 
@@ -63,22 +121,27 @@ Maintained by the `plan` agent. Task format:
 
 | # | Issue | Severity | Context |
 |---|---|---|---|
-| 1 | Elektraweb booking engine details (URL, parameters, embed option) unknown | medium | Blocks only the booking hand-off config; scaffolding and the rest of the site can proceed. Open item in `docs/spec.md`. Raised 2026-11-27 (Task 0.3). |
+| 1 | Elektraweb booking engine details (URL, parameters, embed option) unknown | medium | Blocks Task 1.2 only; the rest of the site can proceed. Open item in `docs/spec.md`. Raised 2026-11-27 (Task 0.3). |
+| 2 | Turkish copy is a draft written by Claude | medium | Needs owner/hotel approval before launch. Raised 2026-11-27 (Task 1.1). |
+| 3 | Placeholders still visible on the site: `[RATE]`, `[EMAIL]`, `[LEGAL ENTITY]`, `[PRIVACY LINK]` | medium | Must be replaced before launch; `[PRIVACY LINK]` is resolved by Task 1.4. Raised 2026-11-27 (Task 1.1). |
+| 4 | e2e tests run against `astro dev`, not the built Worker | low | CSP was verified separately against the built output. Re-check on the deployed Worker (Task 1.6). Raised 2026-11-27 (Task 1.1). |
+| 5 | Safari caps JS-set cookies at 7 days | low | The visitor's manual language choice may be forgotten sooner in Safari. Raised 2026-11-27 (Task 1.1). |
 
 ---
 
 ## Progress summary
 
 ```
-Overall: 25% (1/4 tasks)
-Current stage: 0 — Definition [IN PROGRESS] (1/4)
-  In progress: 0.1 Write the spec (Open items remain, none block scaffolding), 0.2 Link the designs
-  Next: 0.4 Scaffold the project
-Blockers: none
-Known issues: 1
+PROJECT STATUS: Gaia by the Sea
+Overall: 50% (5/10 tasks)
+Current stage: 1 — Build [IN PROGRESS] (1/6)
+  In progress: 0.1 Write the spec (ongoing, Open items)
+  Next: 1.3 Contact form, 1.4 Privacy notice (KVKK)
+Blockers: 1.2 Booking hand-off config (waiting on Elektraweb details)
+Known issues: 5 (see docs/status.md)
 ```
 
-Stage 0 gate: Stack / Architecture in `CLAUDE.md` filled and reviewed by `architect` (met); `docs/spec.md` still has Open items, so the stage stays open, but none block scaffolding.
+Stage 0 closed 2026-11-27 with the exception that Task 0.1 stays open as an ongoing task. Branches `stage0/stack-and-booking` and `feat/home-page` are not merged to `main`; nothing pushed or deployed.
 
 ## Changelog
 
@@ -87,3 +150,5 @@ Stage 0 gate: Stack / Architecture in `CLAUDE.md` filled and reviewed by `archit
 | 2026-11-27 | Project created from the claude-project-template. |
 | 2026-11-27 | Spec draft from kickoff conversation; Claude Design home-page export added to `docs/design/`. Next: stack and architecture. |
 | 2026-11-27 | Task 0.3 completed (branch `stage0/stack-and-booking`): booking + payment via Elektraweb redirect hand-off, Astro static on Cloudflare Pages free plan, translated slugs, no visitor e-mail copy; architect approved with changes, all applied. Task 0.1 spec partly resolved. Known issue #1 added (Elektraweb engine details). Next: Task 0.4 scaffold. |
+| 2026-11-27 | Tasks 0.2 and 0.4 completed (Astro 7 + `@astrojs/cloudflare` on Workers static assets, TS strictest, Vitest, Playwright). Stage 0 closed with 0.1 kept open as ongoing. Stage 1 — Build started; Task 1.1 home page (TR + EN) completed on `feat/home-page` (commit `9f04bf6`), code-reviewer and security findings fixed, test-writer running. Tasks 1.2–1.6 added (1.2 blocked). Known issues #2–#5 added. Not merged, pushed or deployed. |
+| 2026-11-27 | Task 1.1: test-writer finished (+29 unit, +32 e2e tests; fixed `fill()` inherited-property bug in `src/i18n/format.ts` with `Object.hasOwn`); now 57 unit + 106 e2e tests pass, build clean. Stage 1 gate added as a proposal (owner to confirm). Task 0.4 validations confirmed as covered by the Task 1.1 reviews. |

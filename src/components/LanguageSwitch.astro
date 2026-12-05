@@ -1,0 +1,62 @@
+---
+import { otherLang, pathFor, t, type Lang, type RouteId } from '../i18n';
+
+interface Props { lang: Lang; route: RouteId }
+const { lang, route } = Astro.props;
+const target = otherLang(lang);
+const s = t(lang).nav;
+---
+<!-- Current language as text, the other as a plain link (works without JS).
+     The script only remembers an explicit choice; the geo pick never sets the cookie. -->
+<div role="group" aria-label={s.language} class="lang-switch">
+  {lang === 'tr' && <span aria-current="true" class="current">TR</span>}
+  {lang === 'en' && (
+    <a href={pathFor(route, target)} hreflang={target} lang={target} data-lang-switch={target}>
+      TR<span class="visually-hidden"> — {s.switchTo}</span>
+    </a>
+  )}
+  <span aria-hidden="true" class="sep">/</span>
+  {lang === 'en' && <span aria-current="true" class="current">EN</span>}
+  {lang === 'tr' && (
+    <a href={pathFor(route, target)} hreflang={target} lang={target} data-lang-switch={target}>
+      EN<span class="visually-hidden"> — {s.switchTo}</span>
+    </a>
+  )}
+</div>
+
+<script>
+  import { isLang } from '../i18n';
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]')) {
+    link.addEventListener('click', () => {
+      const lang = link.dataset.langSwitch;
+      if (!isLang(lang)) return;
+      const secure = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+    });
+  }
+</script>
+
+<style>
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.28em;
+  }
+  .lang-switch a, .current {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+  .lang-switch a:hover { color: var(--aegean); }
+  .current { color: var(--ink); text-decoration: underline; text-underline-offset: 6px; }
+  /* letter-spacing adds trailing space; pull it back so TR / EN look centred. */
+  .lang-switch a, .current { padding-left: 0.28em; }
+  .sep { color: var(--border); }
+</style>

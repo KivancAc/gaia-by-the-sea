@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/photos/bay-aerial.jpg';
+import { t, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const s = t(Astro.props.lang).sea;
+---
+<section id="sea" class="container sea">
+  <div class="sea-head">
+    <div class="sea-title">
+      <p class="label eyebrow-olive">{s.eyebrow}</p>
+      <h2 class="h1">{s.title}</h2>
+    </div>
+    <p class="sea-body">{s.body}</p>
+  </div>
+  <Image
+    src={photo}
+    alt={s.imageAlt}
+    widths={[480, 800, 1200, 1800]}
+    sizes="(min-width: 1296px) 1200px, 100vw"
+    class="photo sea-photo"
+  />
+</section>
+
+<style>
+  .sea { padding-top: 96px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 48px; }
+  .sea-head {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+    gap: 24px 96px;
+    align-items: end;
+  }
+  .sea-title { display: flex; flex-direction: column; gap: 20px; }
+  .sea-body { max-width: 520px; }
+  .sea-photo { height: 520px; background: var(--raffia); }
+  @media (max-width: 600px) { .sea-photo { height: 320px; } }
+</style>

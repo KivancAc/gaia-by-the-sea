@@ -51,12 +51,13 @@ Facts shown on the site, taken from the design. They must be correct in both lan
 5. Ritüel hours: lunch 12.00–17.00, dinner 19.00–23.00.
 6. Check-in from 15.00; check-out by 12.00.
 7. Parking is free with valet; EV charging is available.
-8. Address: 5495. Sokak No. 26, Ardıç, 35930 Çeşme, İzmir, Türkiye.
+8. Address: 5495 Sokak No. 26, Şifne, 35930 Çeşme, İzmir, Türkiye (updated from the design, 2026-11-27).
+10. Reservations phone: +90 533 429 29 55. Instagram: @gaia_hotels. The hotel is one of three Gaia Hotels in Çeşme, with Gaia Alaçatı and Gaia Bazaar.
 9. A booking's departure date must be after its arrival date; the arrival date cannot be in the past.
 
 - **Open:** Room rates ("From [RATE] a night" in the design) and currency per language (TRY / EUR?), minimum stay, seasonal opening dates, cancellation policy.
 - **Open:** Maximum booking window (how far ahead visitors can book).
-- **Open:** Placeholders in the design still to be supplied: reservations phone and e-mail, Instagram link, legal entity, photos, map.
+- **Open:** Placeholders in the design still to be supplied: reservations e-mail, legal entity, privacy notice link. (Photos, phone and Instagram are now in the design.)
 
 ## Roles and permissions
 

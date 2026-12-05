@@ -1,0 +1,97 @@
+---
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import jost400 from '@fontsource/jost/files/jost-latin-400-normal.woff2?url';
+import cormorant300 from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-300-normal.woff2?url';
+import heroPhoto from '../assets/photos/hero-suite-terrace.jpg';
+import { hotel, isoTime } from '../data/hotel';
+import { defaultLang, languages, otherLang, pathFor, type Lang, type RouteId } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  route: RouteId;
+  title: string;
+  description: string;
+  /** 404 pages are not indexed and carry no alternates. */
+  noindex?: boolean;
+  /** Above-the-fold image to preload (the hero). */
+  preloadImage?: { srcset: string; sizes: string };
+}
+const { lang, route, title, description, noindex = false, preloadImage } = Astro.props;
+
+// Every page using this layout is pre-rendered, so Astro.url is the build URL,
+// never a visitor's Host header. An on-demand page must require Astro.site.
+const origin = Astro.site ?? Astro.url;
+const abs = (path: string) => new URL(path, origin).href;
+const canonical = abs(pathFor(route, lang));
+
+// Indexed only in the production build: INDEXABLE=true and SITE_URL set
+// (astro.config.mjs refuses INDEXABLE without SITE_URL). Previews stay noindex.
+const indexable = import.meta.env.INDEXABLE === 'true' && Boolean(Astro.site) && !noindex;
+
+const ogImage = await getImage({ src: heroPhoto, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const ogImageUrl = abs(ogImage.src);
+
+const a = hotel.address;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Hotel',
+  name: hotel.name,
+  url: canonical,
+  image: ogImageUrl,
+  telephone: hotel.phone.tel,
+  numberOfRooms: hotel.suiteCount,
+  petsAllowed: true,
+  checkinTime: isoTime(hotel.checkIn),
+  checkoutTime: isoTime(hotel.checkOut),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: `${a.street}, ${a.area}`,
+    postalCode: a.postcode,
+    addressLocality: a.district,
+    addressRegion: a.city,
+    addressCountry: 'TR',
+  },
+  sameAs: [hotel.instagram.url],
+};
+// Escape "<" so no value can ever close the script element.
+const jsonLdText = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+const ogLocale = (l: Lang) => (l === 'tr' ? 'tr_TR' : 'en_GB');
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!indexable && <meta name="robots" content="noindex" />}
+    <link rel="preload" href={cormorant300} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={jost400} as="font" type="font/woff2" crossorigin />
+    {preloadImage && (
+      <link rel="preload" as="image" imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes} fetchpriority="high" />
+    )}
+    {!noindex && (
+      <>
+        <link rel="canonical" href={canonical} />
+        {languages.map((l) => <link rel="alternate" hreflang={l} href={abs(pathFor(route, l))} />)}
+        <link rel="alternate" hreflang="x-default" href={abs(pathFor(route, defaultLang))} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={hotel.name} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:image" content={ogImageUrl} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:locale" content={ogLocale(lang)} />
+        <meta property="og:locale:alternate" content={ogLocale(otherLang(lang))} />
+        <script type="application/ld+json" set:html={jsonLdText} />
+      </>
+    )}
+    <meta name="theme-color" content={hotel.themeColor} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

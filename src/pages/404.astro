@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { hotel } from '../data/hotel';
+import { t, pathFor } from '../i18n';
+const tr = t('tr').notFound;
+const en = t('en').notFound;
+---
+<Base lang="en" route="home" title={`${en.metaTitle} — ${hotel.name}`} description={en.title} noindex>
+  <main class="container not-found">
+    <div lang="en">
+      <h1 class="h1">{en.title}</h1>
+      <a href={pathFor('home', 'en')} class="text-link">{en.back}</a>
+    </div>
+    <div lang="tr">
+      <p class="h1">{tr.title}</p>
+      <a href={pathFor('home', 'tr')} class="text-link">{tr.back}</a>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .not-found { padding-top: 160px; padding-bottom: 160px; display: grid; gap: 64px; }
+  .not-found div { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+</style>
