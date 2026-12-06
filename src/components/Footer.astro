@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo/gaia-light.png';
 import { hotel } from '../data/hotel';
-import { t, type Lang } from '../i18n';
+import { pathFor, t, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
 const s = t(Astro.props.lang).footer;
@@ -22,6 +22,7 @@ const year = new Date().getFullYear();
         {hotel.email
           ? <a href={`mailto:${hotel.email}`}>{hotel.email}</a>
           : <span class="placeholder">[EMAIL]</span>}
+        <a href={pathFor('contact', Astro.props.lang)}>{s.contactForm}</a>
       </div>
       <div class="col">
         <h2 class="label raffia">{s.address}</h2>

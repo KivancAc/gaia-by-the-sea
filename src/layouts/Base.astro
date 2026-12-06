@@ -37,7 +37,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Hotel',
   name: hotel.name,
-  url: canonical,
+  url: abs(pathFor('home', lang)),
   image: ogImageUrl,
   telephone: hotel.phone.tel,
   numberOfRooms: hotel.suiteCount,

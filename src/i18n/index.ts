@@ -30,4 +30,4 @@ export function pickLanguage(cookie: string | undefined | null, country: string 
   return country?.trim().toUpperCase() === 'TR' ? 'tr' : 'en';
 }
 
-export { routes, pathFor, type RouteId } from './routes';
+export { routes, pathFor, slugFor, pageRoutes, type RouteId, type PageRouteId } from './routes';

@@ -18,7 +18,7 @@ Users:
 
 ## Core features
 
-1. **Home page** built from the design (`docs/design/export-2026-11-27/Main.dc.html`). Sections, in order: header (logo, nav: Suites · Dining · The sea · Finding us, "Check availability" button) → hero with booking bar → introduction (Small · Quiet · Together) → Suites (Garden suites, Sea-view suites, amenities) → Dining (Ritüel, opening hours, "Reserve a table") → The sea (wharf) → Finding us (address, travel times, check-in/out, parking, map) → closing call to action → footer (reservations phone/e-mail, address, Instagram, legal entity, privacy link).
+1. **Home page** built from the design (`docs/design/export-2026-11-27/Main.dc.html`). Sections, in order: header (logo, nav: Suites · Dining · The sea · Finding us · Contact, "Check availability" button) → hero with booking bar → introduction (Small · Quiet · Together) → Suites (Garden suites, Sea-view suites, amenities) → Dining (Ritüel, opening hours, "Reserve a table") → The sea (wharf) → Finding us (address, travel times, check-in/out, parking, map) → closing call to action → footer (reservations phone/e-mail, address, Instagram, legal entity, privacy link).
 2. **Bilingual: Turkish and English.**
    - On a visitor's first visit, the site picks the language from the visitor's location: Turkish when the visitor is in Türkiye, English everywhere else.
    - A visible language switcher (TR / EN) is on every page. Once a visitor chooses a language, the site uses that choice on later visits and does not override it by location.
@@ -33,9 +33,10 @@ Users:
    - Bookings from the site appear in Elektraweb under the separate agency "online rezervasyon", so the hotel can tell them apart.
    - **Open:** Which currency each language should open the engine in (it offers EUR, GBP, TRY, USD; its default is EUR).
    - **Open:** Can the visitor pick a specific suite type (Garden / Sea-view) before the hand-off?
-4. **Contact form.** The visitor sends name, e-mail, phone (optional) and a message. The hotel receives it by e-mail; the visitor sees a confirmation on screen. Invalid or missing required fields show a written error next to the field.
+4. **Contact form**, on its own page: `/tr/iletisim/` and `/en/contact/`, linked from the header and footer (owner, 2026-12-05). The visitor sends name, e-mail, phone (optional) and a message. The hotel receives it by e-mail; the visitor sees a confirmation on screen. Invalid or missing required fields show a written error next to the field.
    - The visitor does not receive an e-mail copy (so the form can't be used to spam third parties); the on-screen confirmation is the receipt.
-   - **Open:** Which e-mail address receives messages.
+   - **Open:** Which e-mail address receives messages, and which e-mail provider sends them (deferred by the owner 2026-12-05; until both are set, the form shows the phone number instead of sending).
+   - Spam protection: honeypot, minimum fill time of 3 seconds, Cloudflare Turnstile (loaded on first interaction with the form) and a rate limit.
 5. **Gallery.** Photos of the suites, garden, restaurant, wharf and surroundings, viewable full-screen and navigable by swipe on phones and by keyboard and mouse on desktop.
    - **Open:** The design has no gallery section or page yet. Where does it go (own page, or a section on the home page), and who supplies the photos?
 6. **Table reservation at Ritüel.** The design has a "Reserve a table" button.
