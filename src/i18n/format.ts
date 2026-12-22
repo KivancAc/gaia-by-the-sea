@@ -16,6 +16,13 @@ export function spoken(t: Time, lang: Lang): string {
   return `${h12}${t.m ? `.${mm(t)}` : ''}${t.h < 12 ? 'am' : 'pm'}`;
 }
 
+/** A date for running text: EN "22 December 2026", TR "22 Aralık 2026". `iso` is YYYY-MM-DD. */
+export function longDate(iso: string, lang: Lang): string {
+  return new Intl.DateTimeFormat(lang === 'tr' ? 'tr-TR' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(
+    new Date(`${iso}T00:00:00Z`),
+  );
+}
+
 /** Replaces {key} tokens; an unknown token is left visible so it is caught in review. */
 export function fill(template: string, vars: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (whole, key: string) =>

@@ -1,11 +1,13 @@
 ---
 import ContactPage from '../../components/pages/ContactPage.astro';
+import PrivacyPage from '../../components/pages/PrivacyPage.astro';
 import { languages, pageRoutes, slugFor, type Lang, type PageRouteId } from '../../i18n';
 
 // Every page except home, generated from the slug map in i18n/routes.ts.
 // A route id without an entry here fails `astro check`.
 const pages: Record<PageRouteId, typeof ContactPage> = {
   contact: ContactPage,
+  privacy: PrivacyPage,
 };
 
 export function getStaticPaths() {

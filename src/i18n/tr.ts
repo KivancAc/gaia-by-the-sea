@@ -149,6 +149,15 @@ export const tr: Strings = {
     noscript: 'Form için JavaScript gerekiyor. Bizi arayabilirsiniz:',
     direct: 'Ya da doğrudan ulaşın',
   },
+  privacy: {
+    updated: 'Son güncelleme',
+    controller: 'Veri sorumlusu',
+    legalEntity: 'Unvan',
+    registeredAddress: 'Kayıtlı adres',
+    mersis: 'MERSİS no.',
+    email: 'E-posta',
+    phone: 'Telefon',
+  },
   notFound: {
     metaTitle: 'Sayfa bulunamadı',
     title: 'Bu sayfa burada değil.',

@@ -145,6 +145,15 @@ export const en = {
     noscript: 'The form needs JavaScript. You can call us on',
     direct: 'Or reach us directly',
   },
+  privacy: {
+    updated: 'Last updated',
+    controller: 'Data controller',
+    legalEntity: 'Legal entity',
+    registeredAddress: 'Registered address',
+    mersis: 'MERSİS no.',
+    email: 'E-mail',
+    phone: 'Phone',
+  },
   notFound: {
     metaTitle: 'Page not found',
     title: 'This page isn’t here.',

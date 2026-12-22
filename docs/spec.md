@@ -60,7 +60,7 @@ Facts shown on the site, taken from the design. They must be correct in both lan
 - **Open:** Room rates ("From [RATE] a night" in the design) and currency per language (TRY / EUR?), minimum stay, seasonal opening dates, cancellation policy.
 - **Open:** Maximum booking window (how far ahead visitors can book).
 - Legal entity: YİSEM TURİZM VE TİCARET ANONİM ŞİRKETİ (hotel, 2026-12-05).
-- **Open:** Placeholders still to be supplied: reservations e-mail, privacy notice link. The booking engine shows `bythesea@hotelsgaia.com` and `+90 232 729 77 77`; the design shows `+90 533 429 29 55`. Which do we show?
+- **Open:** Placeholders still to be supplied: reservations e-mail. The booking engine shows `bythesea@hotelsgaia.com` and `+90 232 729 77 77`; the design shows `+90 533 429 29 55`. Which do we show?
 
 ## Roles and permissions
 
@@ -73,7 +73,8 @@ Facts shown on the site, taken from the design. They must be correct in both lan
 
 - Guest names, e-mail addresses, phone numbers, stay dates and message content are personal data under **KVKK** (Türkiye) and **GDPR** (EU visitors). Only hotel staff may see them. They must never appear in logs, analytics or client-side code.
 - Payment card data must never touch our servers. Online payment happens on the Elektraweb engine, not on our site.
-- The site needs a privacy notice (KVKK aydınlatma metni) in both languages, and a cookie consent banner shown before any non-essential cookies or analytics load.
+- The site needs a privacy notice (KVKK aydınlatma metni) in both languages, and a cookie consent banner shown before any non-essential cookies or analytics load. The notice lives at `/tr/gizlilik/` and `/en/privacy/` (`src/content/privacy/`), linked from the footer and the contact form; its text is Claude's draft until the hotel's counsel approves it, which sets `hotel.privacyNoticeDate` and lets the contact form send.
+- **Open (counsel):** the data controller's registered address and MERSİS number; the KVKK contact e-mail; retention period for contact messages; the transfer-abroad basis (KVKK art. 9) and GDPR transfer mechanism; whether Elektraweb acts as processor or separate controller; the legal bases proposed in the notice.
 - Visitor location is used only to choose the language. It is not stored beyond the language choice.
 - **Open:** Analytics tool, if any.
 

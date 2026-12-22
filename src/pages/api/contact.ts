@@ -16,15 +16,16 @@ function verifier(hostname: string): TurnstileVerifier | null {
 /**
  * No e-mail provider is chosen yet (docs/spec.md feature 4), so production cannot send and the
  * visitor gets the phone fallback. When a provider is wired here, the requirements are in
- * docs/status.md (Task 1.3). It stays switched off while there is no privacy notice to link,
- * because the form must not collect personal data without one (docs/spec.md, Sensitive data).
+ * docs/status.md (Task 1.3). It stays switched off until the privacy notice is approved
+ * (hotel.privacyNoticeDate), because the form must not collect personal data without one
+ * (docs/spec.md, Sensitive data).
  */
 const productionMailer: Mailer | null = null;
 
 function mailer(): Mailer | null {
   // In dev the message is discarded unread, so the form can be tried end to end.
   if (import.meta.env.DEV) return async () => ({ status: 200 });
-  return hotel.privacyUrl ? productionMailer : null;
+  return hotel.privacyNoticeDate ? productionMailer : null;
 }
 
 export const POST: APIRoute = ({ request, site, url }) => {

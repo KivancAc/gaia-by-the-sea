@@ -8,7 +8,8 @@ The designs for Gaia by the Sea are made in Claude Design. Keep this list curren
 | Design tokens | `export-2026-11-27/ds/gaia/tokens.json` | draft | Colours, type (Cormorant Garamond + Jost), spacing, radius, each with usage rules. |
 | Gallery | — | missing | Required by the spec; not designed yet. |
 | Booking flow | — | missing | Depends on the booking-engine decision. |
-| Contact form | — | missing | |
+| Contact form | — | built from tokens (`/tr/iletisim/`, `/en/contact/`) | No design existed; composed from the home page's tokens and classes. |
+| Privacy notice | — | built from tokens (`/tr/gizlilik/`, `/en/privacy/`) | Long-form text page, no design; `.prose` styles in `PrivacyPage.astro`. |
 
 To view the export: `cd docs/design/export-2026-11-27 && python3 -m http.server`, then open `Main.dc.html`.
 

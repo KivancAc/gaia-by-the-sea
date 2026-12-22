@@ -30,7 +30,14 @@ export const hotel = {
   rateFrom: null as string | null,
   /** Official company name, as supplied by the hotel (2026-12-05). */
   legalEntity: 'YİSEM TURİZM VE TİCARET ANONİM ŞİRKETİ' as string | null,
-  privacyUrl: null as string | null,
+  /**
+   * Date the privacy notice (src/content/privacy/) was approved by the hotel's counsel, ISO YYYY-MM-DD.
+   * Shown at the top of the notice. While null the page shows [DATE] and the contact form
+   * cannot send (src/pages/api/contact.ts); privacy.test.ts refuses a date while placeholders remain.
+   */
+  privacyNoticeDate: null as string | null,
+  /** The data controller's registered details for the notice; not assumed to equal the hotel's street address. */
+  controller: { address: null as string | null, mersis: null as string | null },
   timezone: 'Europe/Istanbul',
   /** <meta name="theme-color">: the stucco token (a meta tag can't read CSS variables). */
   themeColor: '#f7f3ec',

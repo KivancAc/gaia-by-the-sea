@@ -45,7 +45,8 @@ src/
   pages/404.astro       one bilingual 404
   pages/api/contact.ts  the only server endpoint (contact form → e-mail)
   data/hotel.ts         non-localised business facts: suite count, hours, address, check-in/out, phone
-  i18n/                 en.ts / tr.ts (all copy), routes.ts (slug map), format.ts (times, {token} fill), pickLanguage()
+  i18n/                 en.ts / tr.ts (all UI copy), routes.ts (slug map), format.ts (times, dates, {token} fill), pickLanguage()
+  content/privacy/      long-form legal prose as Markdown, tr.md / en.md (src/content.config.ts); facts rendered by the page, never retyped
   components/           UI from the design; no business logic
   lib/booking.ts        buildBookingUrl() over one config object; date validation (spec rule 9)
   lib/contact.ts        contact form rules shared by browser and server (validation, mail text)
@@ -94,7 +95,7 @@ src/
 
 - TypeScript `astro/tsconfigs/strictest`; `npm run build` fails on any type error (it runs `astro check`).
 - Styles: design tokens as CSS variables in `src/styles/tokens.css`; shared classes in `src/styles/global.css`; component-specific CSS in the component's scoped `<style>`. No inline `style=""`, no hex values outside `tokens.css` (one exception: `hotel.themeColor` for the theme-color meta tag).
-- Copy: every visitor-facing string lives in `src/i18n/en.ts` / `tr.ts` (`tr` is typed as `Strings`, so keys must match). Business facts come from `src/data/hotel.ts` and are inserted with `fill()`; Turkish templates must not glue suffixes onto inserted values. A missing fact renders a visible `[PLACEHOLDER]`. Turkish words inside upper-cased labels on the English page get `lang="tr"` (İ/ı casing).
+- Copy: every visitor-facing UI string lives in `src/i18n/en.ts` / `tr.ts` (`tr` is typed as `Strings`, so keys must match). Long-form legal or editorial prose lives in `src/content/<collection>/{tr,en}.md` (`docs/decisions/2026-12-22-legal-prose-as-content-collection.md`); parity is by heading outline, and business facts are rendered by the page component, never typed into the Markdown. Business facts come from `src/data/hotel.ts` and are inserted with `fill()`; Turkish templates must not glue suffixes onto inserted values. A missing fact renders a visible `[PLACEHOLDER]`. Turkish words inside upper-cased labels on the English page get `lang="tr"` (İ/ı casing).
 - Images: originals in `src/assets/`, rendered with `astro:assets` `<Image>` (WebP, `widths` + `sizes`). Only the hero is `loading="eager"`.
 - Interactive pieces are small `<script>` blocks in their component, no framework; logic they need lives in `src/lib/` and is unit-tested.
 - Files: components `PascalCase.astro`, modules `camelCase.ts`, tests beside the module as `*.test.ts`, e2e in `tests/e2e/`.

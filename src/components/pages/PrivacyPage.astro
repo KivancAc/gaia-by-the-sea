@@ -1,0 +1,84 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Header from '../Header.astro';
+import Footer from '../Footer.astro';
+import { hotel } from '../../data/hotel';
+import { t, type Lang } from '../../i18n';
+import { longDate } from '../../i18n/format';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).privacy;
+
+// One Markdown file per language (docs/decisions/2026-12-22-legal-prose-as-content-collection.md).
+const entry = await getEntry('privacy', lang);
+if (!entry) throw new Error(`Missing privacy notice: src/content/privacy/${lang}.md`);
+const { Content } = await render(entry);
+
+// Business facts come from data/hotel.ts, never from the Markdown; a missing one is a visible placeholder.
+const date = hotel.privacyNoticeDate;
+const facts: Array<{ label: string; value: string | null; placeholder: string; href?: string | undefined }> = [
+  { label: s.legalEntity, value: hotel.legalEntity, placeholder: '[LEGAL ENTITY]' },
+  { label: s.registeredAddress, value: hotel.controller.address, placeholder: '[CONTROLLER ADDRESS]' },
+  { label: s.mersis, value: hotel.controller.mersis, placeholder: '[MERSİS]' },
+  { label: s.email, value: hotel.email, placeholder: '[EMAIL]', href: hotel.email ? `mailto:${hotel.email}` : undefined },
+  { label: s.phone, value: hotel.phone.display, placeholder: '', href: `tel:${hotel.phone.tel}` },
+];
+---
+<Base lang={lang} route="privacy" title={entry.data.title} description={entry.data.description}>
+  <Header lang={lang} route="privacy" />
+  <main id="top" class="privacy">
+    <article class="container privacy-inner">
+      <header class="privacy-head">
+        <h1 class="h1">{entry.data.title}</h1>
+        <p class="caption muted">
+          {s.updated}: {date ? <time datetime={date}>{longDate(date, lang)}</time> : <span class="placeholder">[DATE]</span>}
+        </p>
+        <p class="lead">{entry.data.lead}</p>
+      </header>
+      <section class="controller" aria-labelledby="controller-title">
+        <h2 id="controller-title" class="label eyebrow-aegean">{s.controller}</h2>
+        <dl class="rows">
+          {facts.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>
+                {f.value
+                  ? f.href ? <a href={f.href}>{f.value}</a> : <span lang="tr">{f.value}</span>
+                  : <span class="placeholder">{f.placeholder}</span>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <div class="prose">
+        <Content />
+      </div>
+    </article>
+  </main>
+  <Footer lang={lang} />
+</Base>
+
+<style>
+  .privacy-inner { max-width: 760px; padding-top: 64px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 48px; }
+  .privacy-head { display: flex; flex-direction: column; gap: 16px; }
+  .muted { color: var(--ink-muted); }
+  .controller { display: flex; flex-direction: column; gap: 16px; }
+  .rows { max-width: none; }
+  .rows dd { text-align: left; }
+  .rows div { gap: 8px 24px; grid-template-columns: minmax(120px, 1fr) 2fr; display: grid; }
+  .rows a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* Markdown output is not scoped, hence :global; mapped to the same tokens as the rest of the site. */
+  .prose { display: flex; flex-direction: column; gap: 16px; }
+  .prose :global(h2) { font-family: var(--font-serif); font-weight: 300; font-size: 28px; line-height: 36px; margin-top: 32px; }
+  .prose :global(h3) { font-family: var(--font-sans); font-weight: 500; font-size: 16px; line-height: 24px; margin-top: 16px; }
+  .prose :global(p), .prose :global(li) { max-width: 68ch; }
+  .prose :global(ul) { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 8px; }
+  .prose :global(a) { color: var(--aegean); }
+  .prose :global(a:hover) { color: var(--aegean-deep); }
+  @media (max-width: 600px) {
+    .rows div { grid-template-columns: 1fr; }
+    .prose :global(h2) { font-size: 24px; line-height: 32px; }
+  }
+</style>

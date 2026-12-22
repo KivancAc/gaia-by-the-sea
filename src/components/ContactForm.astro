@@ -1,7 +1,7 @@
 ---
 import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
 import { hotel } from '../data/hotel';
-import { t, type Lang } from '../i18n';
+import { pathFor, t, type Lang } from '../i18n';
 import { contactEndpoint, contactLimits, elapsedField, honeypotField } from '../lib/contact';
 
 interface Props { lang: Lang }
@@ -73,7 +73,7 @@ const fields = [
   <div class="turnstile" data-turnstile></div>
   <p class="caption note">
     {s.privacyNote}{' '}
-    {hotel.privacyUrl ? <a href={hotel.privacyUrl}>{s.privacyLink}</a> : <span class="placeholder">[PRIVACY LINK]</span>}
+    <a href={pathFor('privacy', lang)}>{s.privacyLink}</a>
   </p>
   <p class="caption note">{s.turnstile}</p>
   <button type="submit" class="btn btn-primary" disabled>{s.submit}</button>

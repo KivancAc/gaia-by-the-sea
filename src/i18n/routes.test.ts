@@ -16,5 +16,7 @@ describe('routes', () => {
   it('has translated contact slugs', () => {
     expect(pathFor('contact', 'tr')).toBe('/tr/iletisim/');
     expect(pathFor('contact', 'en')).toBe('/en/contact/');
+    expect(pathFor('privacy', 'tr')).toBe('/tr/gizlilik/');
+    expect(pathFor('privacy', 'en')).toBe('/en/privacy/');
   });
 });

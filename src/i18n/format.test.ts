@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clock, fill, spoken } from './format';
+import { clock, fill, longDate, spoken } from './format';
 
 describe('time formatting', () => {
   it('clock', () => {
@@ -60,5 +60,13 @@ describe('fill edge cases', () => {
   });
   it('leaves tokens named like Object built-ins visible instead of printing the built-in', () => {
     expect(fill('{constructor} {toString}', {})).toBe('{constructor} {toString}');
+  });
+});
+
+describe('longDate', () => {
+  it('writes the date in each language, from an ISO day, without timezone drift', () => {
+    expect(longDate('2026-12-22', 'en')).toBe('22 December 2026');
+    expect(longDate('2026-12-22', 'tr')).toBe('22 Aralık 2026');
+    expect(longDate('2027-01-01', 'en')).toBe('1 January 2027');
   });
 });
