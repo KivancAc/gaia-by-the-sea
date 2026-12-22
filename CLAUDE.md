@@ -41,14 +41,16 @@ npm run check      # type check only
 ```
 src/
   pages/index.ts        "/" — the only on-demand page: picks /tr/ or /en/ (no middleware.ts)
-  pages/[lang]/...      one route tree, pre-rendered for lang = tr | en
+  pages/[lang]/...      one route tree, pre-rendered for lang = tr | en; [slug].astro renders every non-home route from the slug map
   pages/404.astro       one bilingual 404
   pages/api/contact.ts  the only server endpoint (contact form → e-mail)
   data/hotel.ts         non-localised business facts: suite count, hours, address, check-in/out, phone
   i18n/                 en.ts / tr.ts (all copy), routes.ts (slug map), format.ts (times, {token} fill), pickLanguage()
   components/           UI from the design; no business logic
   lib/booking.ts        buildBookingUrl() over one config object; date validation (spec rule 9)
-  lib/contact.ts        validates and sends the contact form
+  lib/contact.ts        contact form rules shared by browser and server (validation, mail text)
+  lib/contactHandler.ts server-only /api/contact flow; dependencies injected, unit-tested
+  lib/turnstileClient.ts loads Turnstile on first interaction with the form
   lib/securityHeaders.ts headers for Worker responses (public/_headers covers static files)
   lib/consent.ts        the only gate for any non-essential script (to be added with the first such script)
   styles/tokens.css     converted once from ds/gaia/tokens.json
@@ -78,7 +80,7 @@ src/
 - Provider call has a timeout and one retry. On failure the visitor sees an error with the hotel's phone and e-mail. The body is never logged.
 
 **Privacy (KVKK / GDPR)**
-- No third-party requests before consent: self-hosted fonts, map as a static image + "Open in maps" link (no Google Maps embed), Instagram as a link only.
+- No third-party requests before consent: self-hosted fonts, map as a static image + "Open in maps" link (no Google Maps embed), Instagram as a link only. One exception, approved by the owner 2026-12-06: Cloudflare Turnstile on the contact page, loaded only when the visitor first interacts with the form, announced beside the form and named in the privacy notice (`docs/decisions/2026-12-06-turnstile-on-interaction.md`).
 - The only cookie is the strictly necessary `lang` cookie, so no consent banner until a non-essential script exists; any such script goes through `lib/consent.ts`.
 - The form links the privacy notice; no pre-ticked boxes; no marketing use. The e-mail provider's log retention is set to the shortest available.
 - Cloudflare and the e-mail provider are processors abroad (Cloudflare Workers run on its global network, not pinned to one region): they are named in the aydınlatma metni and the transfer basis is confirmed by the hotel's legal counsel.

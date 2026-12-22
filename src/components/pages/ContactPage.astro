@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../Header.astro';
+import Footer from '../Footer.astro';
+import ContactForm from '../ContactForm.astro';
+import { hotel, mapsUrl } from '../../data/hotel';
+import { t, type Lang } from '../../i18n';
+import { fill } from '../../i18n/format';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).contact;
+const loc = t(lang).location;
+const a = hotel.address;
+---
+<Base lang={lang} route="contact" title={s.metaTitle} description={s.metaDescription}>
+  <Header lang={lang} route="contact" />
+  <main id="top" class="contact">
+    <div class="container contact-inner">
+      <div class="contact-intro">
+        <p class="label eyebrow-olive">{s.eyebrow}</p>
+        <h1 class="h1">{s.title}</h1>
+        <p class="lead">{fill(s.lead, { restaurant: hotel.restaurant })}</p>
+      </div>
+      <div class="split contact-body">
+        <div><ContactForm lang={lang} /></div>
+        <aside class="direct" aria-labelledby="direct-title">
+          <h2 id="direct-title" class="label eyebrow-aegean">{s.direct}</h2>
+          <a href={`tel:${hotel.phone.tel}`}>{hotel.phone.display}</a>
+          {hotel.email
+            ? <a href={`mailto:${hotel.email}`}>{hotel.email}</a>
+            : <span class="placeholder">[EMAIL]</span>}
+          <address>{a.street}, {a.area}<br />{a.postcode} {a.district}, {a.city}, {a.country}</address>
+          <a href={mapsUrl} class="text-link" rel="noopener" target="_blank">
+            {loc.openInMaps}<span class="visually-hidden"> {loc.newTab}</span>
+          </a>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <Footer lang={lang} />
+</Base>
+
+<style>
+  .contact-inner { padding-top: 64px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 48px; }
+  .contact-intro { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
+  .contact-body { align-items: start; }
+  .direct { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .direct h2 { margin-bottom: 8px; }
+  .direct a:not(.text-link), .direct .placeholder { display: inline-flex; align-items: center; min-height: 44px; }
+  address { font-style: normal; padding: 8px 0; }
+</style>

@@ -72,7 +72,7 @@ Closed with one exception: Task 0.1 stays `in_progress` as an ongoing task until
 
 **Gate (proposed, owner to confirm):** all Stage 1 pages built in TR + EN from the design, reviewed by code-reviewer / security / test-writer, build and tests pass, and the site seen working on the deployed Cloudflare Worker.
 
-Branches: `feat/home-page`, built on `stage0/stack-and-booking`; `feat/booking-handoff`, built on `feat/home-page`. None is merged to `main`; nothing pushed or deployed.
+Branches: `stage0/stack-and-booking`, `feat/home-page` and `feat/booking-handoff` merged into local `main` on 2026-12-05 (owner approved the merge); `main` not pushed. `feat/contact-form` (Task 1.3) branched from `main`, not merged. Nothing pushed or deployed.
 
 ### Task 1.1 — Home page (TR + EN) from the design
 | Field | Value |
@@ -99,14 +99,19 @@ Branches: `feat/home-page`, built on `stage0/stack-and-booking`; `feat/booking-h
 ### Task 1.3 — Contact form
 | Field | Value |
 |---|---|
-| **Status** | pending |
-| **Notes** | `/api/contact` on-demand route with Turnstile and abuse controls from `CLAUDE.md`. E-mail provider and recipient address are still Open in the spec. Touches data, so needs security review. |
+| **Status** | completed (code) — launch blockers open: the form cannot send mail in production until Known issues #9–#12 and the privacy notice (Task 1.4) are done |
+| **Started** | 2026-12-05 |
+| **Completed** | 2026-12-06 (code; not merged, not pushed) |
+| **Files** | Branch `feat/contact-form` (from `main`), commit `56f30e5`. Created: `src/lib/contact.ts` (shared validation, ASCII e-mail allow-list, invisible-character stripping, fixed subject), `src/lib/contactHandler.ts` (POST only / 405, own Origin check, urlencoded only, 64 KB cap, honeypot + 3 s minimum fill time, validation before Turnstile, siteverify with hostname check + 5 s timeout, mail timeout + one retry, fails closed with 503 and phone fallback, try/catch), `src/lib/turnstileClient.ts` (loads Turnstile on first interaction; 20 s / script-error fallback to phone), `src/pages/api/contact.ts` (dev: pass-through verifier + discard mailer; production mailer `null`, also gated on `hotel.privacyUrl`), `src/pages/[lang]/[slug].astro` (renders non-home routes from `src/i18n/routes.ts`), contact page `/tr/iletisim/` + `/en/contact/`, tests beside the modules and in `tests/e2e/`, `docs/decisions/2026-12-06-turnstile-on-interaction.md`. Modified: header nav ("Contact") and footer link, `src/i18n/*`, `src/i18n/routes.ts`, astro:env schema (`CONTACT_TO`, `TURNSTILE_SECRET_KEY`, `PUBLIC_TURNSTILE_SITE_KEY`; an `INDEXABLE` build requires the site key), `public/_headers` (contact-page CSP with `challenges.cloudflare.com` for script/frame), `src/lib/securityHeaders.ts` (deny-all CSP + CORP on Worker responses), `src/layouts/Base.astro` (JSON-LD `url` → home), `docs/spec.md` (features 1 and 4). |
+| **Decisions** | (1) Contact is its own page, not a home-page section (owner, 2026-12-05). (2) Turnstile loads only on first interaction with the form, so no Cloudflare request happens before the visitor engages; owner approved this exception to the `CLAUDE.md` "no third-party requests before consent" rule on 2026-12-06 (`docs/decisions/2026-12-06-turnstile-on-interaction.md`). (3) The handler fails closed: with no mailer, no Turnstile secret or no privacy URL it returns 503 and the visitor sees the hotel's phone. (4) Validation runs before Turnstile so malformed posts never reach Cloudflare's siteverify. |
+| **Agent validations** | architect (Fable): approved with changes, all applied. code-reviewer (Fable): 0 critical, 6 important, 10 minor. security (Fable): 0 critical, 0 high, 3 medium, 7 low. All fixed in code except the items carried below as launch blockers. test-writer: not run separately; tests written with the change. |
+| **Notes** | Verified: build passes; 101 unit + 148 e2e tests pass. Real Turnstile checked on a production build under `astro preview` with Cloudflare test keys: no Cloudflare request before interaction, no CSP errors, API returns 503 at the `send` stage (no mailer) and the phone fallback is shown. **Launch blockers (also Known issues):** (a) e-mail provider not chosen, owner deferred (#9) — security requirements for wiring it are listed there, followed by a new security review; (b) `CONTACT_TO` recipient not supplied (#10); (c) Turnstile account + widget not set up (#11); (d) WAF rate-limit rule on `/api/contact` (#12, Task 1.6); (e) privacy notice must exist and name Cloudflare Turnstile; the mailer stays off until `hotel.privacyUrl` is set (#3, Task 1.4); (f) form failures are not monitored — owner decision (#13); (g) check that Workers static assets honours the `! Content-Security-Policy` detach in `public/_headers` (#4, Task 1.6). |
 
 ### Task 1.4 — Privacy notice (KVKK) page
 | Field | Value |
 |---|---|
 | **Status** | pending |
-| **Notes** | TR + EN. Must exist before launch (security MEDIUM from Task 1.2). Must name Cloudflare as a processor; transfer basis confirmed by the hotel's counsel. From Task 1.2 it must also name Elektraweb (`rezervasyonal.com`) and what the site passes to it (arrival/departure dates, number of adults, language), reCAPTCHA on the engine, the engine's cookies, and the bank POS used for payment. Replaces the `[PRIVACY LINK]` placeholder (Known issue #3). |
+| **Notes** | TR + EN. Must exist before launch (security MEDIUM from Task 1.2). Must name Cloudflare as a processor; transfer basis confirmed by the hotel's counsel. From Task 1.2 it must also name Elektraweb (`rezervasyonal.com`) and what the site passes to it (arrival/departure dates, number of adults, language), reCAPTCHA on the engine, the engine's cookies, and the bank POS used for payment. From Task 1.3 it must also name Cloudflare Turnstile on the contact form and the e-mail provider (once chosen, with its region and log retention); setting `hotel.privacyUrl` is what lets the contact mailer run. Replaces the `[PRIVACY LINK]` placeholder (Known issue #3). |
 
 ### Task 1.5 — Gallery
 | Field | Value |
@@ -118,7 +123,7 @@ Branches: `feat/home-page`, built on `stage0/stack-and-booking`; `feat/booking-h
 | Field | Value |
 |---|---|
 | **Status** | pending |
-| **Notes** | Needs the owner's OK (outward-facing) and the domain (Open in spec; Known issue #8). After deploy, run e2e / CSP checks against the real Worker (Known issue #4). |
+| **Notes** | Needs the owner's OK (outward-facing) and the domain (Open in spec; Known issue #8). After deploy, run e2e / CSP checks against the real Worker (Known issue #4). Deploy steps from Task 1.3: (1) set `PUBLIC_TURNSTILE_SITE_KEY` at build and `TURNSTILE_SECRET_KEY` on the Worker (`wrangler secret put`), widget hostnames restricted to the production host (#11); (2) set `CONTACT_TO` and the e-mail provider key as Worker secrets once chosen (#9, #10); (3) add the Cloudflare WAF rate-limit rule on POST `/api/contact/` and `/api/contact` and verify a burst returns 429 (#12); (4) confirm the contact page's `! Content-Security-Policy` detach in `public/_headers` is honoured by Workers static assets (#4); (5) keep Workers observability/logging off. |
 
 ---
 
@@ -127,12 +132,17 @@ Branches: `feat/home-page`, built on `stage0/stack-and-booking`; `feat/booking-h
 | # | Issue | Severity | Context |
 |---|---|---|---|
 | 2 | Turkish copy is a draft written by Claude | medium | Needs owner/hotel approval before launch. Raised 2026-11-27 (Task 1.1). |
-| 3 | Placeholders still visible on the site: `[RATE]`, `[EMAIL]`, `[PRIVACY LINK]` | medium | Must be replaced before launch; `[PRIVACY LINK]` is resolved by Task 1.4, `[EMAIL]` depends on #6. `[LEGAL ENTITY]` filled 2026-12-05 (Task 1.2). Raised 2026-11-27 (Task 1.1). |
-| 4 | e2e tests run against `astro dev`, not the built Worker | low | CSP was verified separately against the built output. Re-check on the deployed Worker (Task 1.6). Raised 2026-11-27 (Task 1.1). |
+| 3 | Placeholders still visible on the site: `[RATE]`, `[EMAIL]`, `[PRIVACY LINK]` | medium | Must be replaced before launch; `[PRIVACY LINK]` is resolved by Task 1.4, `[EMAIL]` depends on #6. `[LEGAL ENTITY]` filled 2026-12-05 (Task 1.2). Raised 2026-11-27 (Task 1.1). 2026-12-06 (Task 1.3): the privacy notice must also name Cloudflare Turnstile, and the contact mailer stays off until `hotel.privacyUrl` is set — a launch blocker for the contact form. |
+| 4 | e2e tests run against `astro dev`, not the built Worker | low | CSP was verified separately against the built output. Re-check on the deployed Worker (Task 1.6). Raised 2026-11-27 (Task 1.1). 2026-12-06 (Task 1.3): also confirm at deploy that Workers static assets honours the `! Content-Security-Policy` detach for the contact page in `public/_headers` (it worked under `astro preview`). |
 | 5 | Safari caps JS-set cookies at 7 days | low | The visitor's manual language choice may be forgotten sooner in Safari. Raised 2026-11-27 (Task 1.1). |
 | 6 | Which phone and e-mail to show on the site | medium | The booking engine shows +90 232 729 77 77 and bythesea@hotelsgaia.com; the design shows +90 533 429 29 55. Hotel to decide; feeds `src/data/hotel.ts` and the `[EMAIL]` placeholder (#3). Raised 2026-12-05 (Task 1.2). |
 | 7 | Currency per language for the booking engine | low | Engine supports EUR / GBP / TRY / USD, default EUR; the site currently passes no currency. Hotel to decide whether TR visitors get TRY. Config-only change. Raised 2026-12-05 (Task 1.2). |
 | 8 | Domain not decided | medium | The hotel already has www.hotelsgaia.com. Needed for `SITE_URL`, canonical host, trailing-slash policy and deploy (Task 1.6). Open in `docs/spec.md`. Raised 2026-12-05 (Task 1.2). |
+| 9 | Contact e-mail provider not chosen (owner deferred) | high (launch blocker) | Production mailer is `null`; the form returns 503 with the phone fallback. Security requirements when wiring it: API key as an astro:env server secret via `wrangler secret put`; provider JSON API with structured fields only (never raw MIME); fixed From on a hotel-verified domain (SPF/DKIM/DMARC), visitor only in Reply-To, no copy to the visitor; text only; open/click tracking off; EU region and shortest log retention, named in the privacy notice (Task 1.4); mailer honours AbortSignal and never logs or throws provider bodies; idempotency key for the retry, no retry on 429; validate `CONTACT_TO` as a single address; keep observability off. Then a new security review. Raised 2026-12-06 (Task 1.3). |
+| 10 | Contact recipient `CONTACT_TO` not supplied | high (launch blocker) | Hotel to give the address; set as a Worker secret (Task 1.6). Open in `docs/spec.md`. Raised 2026-12-06 (Task 1.3). |
+| 11 | Turnstile not set up | high (launch blocker) | Hotel needs a Cloudflare account and a Turnstile widget (site key + secret) with the hostname list restricted to the production host. `PUBLIC_TURNSTILE_SITE_KEY` at build, `TURNSTILE_SECRET_KEY` on the Worker (Task 1.6). Raised 2026-12-06 (Task 1.3). |
+| 12 | WAF rate-limit rule on the contact endpoint | high (launch blocker) | Cloudflare WAF rate-limit rule on POST `/api/contact/` and `/api/contact`, verified with a burst returning 429. Done at Task 1.6. Raised 2026-12-06 (Task 1.3). |
+| 13 | Contact-form failures are not monitored | low (owner decision) | No logging by design, so failed sends go unnoticed. Option: one console line with stage + status code only, no personal data (would need observability on). Owner to decide. Raised 2026-12-06 (Task 1.3). |
 
 ---
 
@@ -140,15 +150,15 @@ Branches: `feat/home-page`, built on `stage0/stack-and-booking`; `feat/booking-h
 
 ```
 PROJECT STATUS: Gaia by the Sea
-Overall: 50% (5/10 tasks)
-Current stage: 1 — Build [IN PROGRESS] (2/6)
+Overall: 60% (6/10 tasks)
+Current stage: 1 — Build [IN PROGRESS] (3/6)
   In progress: 0.1 Write the spec (ongoing, Open items)
-  Next: 1.3 Contact form, 1.4 Privacy notice (KVKK, required before launch)
-Blockers: none
-Known issues: 7 (see docs/status.md)
+  Next: 1.4 Privacy notice (KVKK, required before launch), 1.5 Gallery (needs design), 1.6 Deploy
+Blockers: none for building; contact form launch blocked on #9–#12 and Task 1.4
+Known issues: 12 (see docs/status.md)
 ```
 
-Stage 0 closed 2026-11-27 with the exception that Task 0.1 stays open as an ongoing task. Branches `stage0/stack-and-booking`, `feat/home-page` and `feat/booking-handoff` are not merged to `main`; nothing pushed or deployed. (Count corrected 2026-12-05: the earlier "5/10" counted 4 completed tasks; with 1.2 done it is now 5/10: 0.2, 0.3, 0.4, 1.1, 1.2.)
+Stage 0 closed 2026-11-27 with the exception that Task 0.1 stays open as an ongoing task. `stage0/stack-and-booking`, `feat/home-page` and `feat/booking-handoff` merged into local `main` 2026-12-05 (owner approved). Task 1.3 on `feat/contact-form` (commit `56f30e5`), not merged. Nothing pushed or deployed. Completed: 0.2, 0.3, 0.4, 1.1, 1.2, 1.3 (1.3 counted as completed for code; its launch blockers are tracked as Known issues).
 
 ## Changelog
 
@@ -160,3 +170,5 @@ Stage 0 closed 2026-11-27 with the exception that Task 0.1 stays open as an ongo
 | 2026-11-27 | Tasks 0.2 and 0.4 completed (Astro 7 + `@astrojs/cloudflare` on Workers static assets, TS strictest, Vitest, Playwright). Stage 0 closed with 0.1 kept open as ongoing. Stage 1 — Build started; Task 1.1 home page (TR + EN) completed on `feat/home-page` (commit `9f04bf6`), code-reviewer and security findings fixed, test-writer running. Tasks 1.2–1.6 added (1.2 blocked). Known issues #2–#5 added. Not merged, pushed or deployed. |
 | 2026-11-27 | Task 1.1: test-writer finished (+29 unit, +32 e2e tests; fixed `fill()` inherited-property bug in `src/i18n/format.ts` with `Object.hasOwn`); now 57 unit + 106 e2e tests pass, build clean. Stage 1 gate added as a proposal (owner to confirm). Task 0.4 validations confirmed as covered by the Task 1.1 reviews. |
 | 2026-12-05 | Task 1.2 booking hand-off completed (branch `feat/booking-handoff`, commit `3f53072`; not merged or pushed): hotel's Elektraweb answers applied (per-language engine URL on `gaiabythesea.rezervasyonal.com`, `checkin`/`checkout`/`adult`/`language` deep link, full payment, redirect not iframe, legal entity in footer); host allow-list and malformed-config fallback; no-JS link to the engine. code-reviewer 0/0/5 minor (fixed), security 0/0/1 medium/5 low (code items fixed; privacy-notice content carried to Task 1.4). 64 unit + 108 e2e pass. Known issue #1 resolved and removed, #3 updated (legal entity filled); #6 phone/e-mail choice, #7 engine currency, #8 domain added. Task 0.1 notes updated; blocker cleared. |
+| 2026-12-05 | Owner approved merging: `stage0/stack-and-booking`, `feat/home-page` and `feat/booking-handoff` merged into local `main` (not pushed). |
+| 2026-12-06 | Task 1.3 contact form completed (code) on `feat/contact-form` (commit `56f30e5`; not merged or pushed): contact page `/tr/iletisim/` + `/en/contact/`, `[lang]/[slug].astro`, `src/lib/contact.ts`, `contactHandler.ts`, `turnstileClient.ts`, `/api/contact` (fails closed, phone fallback), astro:env schema, contact-page CSP, Worker deny-all CSP + CORP. Decision `docs/decisions/2026-12-06-turnstile-on-interaction.md` (owner approved the privacy exception). architect approved with changes (applied); code-reviewer 0/6/10, security 0/0/3/7 — fixed except carried items. 101 unit + 148 e2e pass; Turnstile verified with test keys on a production build. Known issues #9–#13 added (e-mail provider, `CONTACT_TO`, Turnstile setup, WAF rate limit, failure monitoring); #3 and #4 extended. Tasks 1.4 and 1.6 notes extended with the new requirements and deploy steps. |

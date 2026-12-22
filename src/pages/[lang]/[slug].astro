@@ -1,0 +1,21 @@
+---
+import ContactPage from '../../components/pages/ContactPage.astro';
+import { languages, pageRoutes, slugFor, type Lang, type PageRouteId } from '../../i18n';
+
+// Every page except home, generated from the slug map in i18n/routes.ts.
+// A route id without an entry here fails `astro check`.
+const pages: Record<PageRouteId, typeof ContactPage> = {
+  contact: ContactPage,
+};
+
+export function getStaticPaths() {
+  return languages.flatMap((lang) =>
+    pageRoutes.map((route) => ({ params: { lang, slug: slugFor(route, lang) }, props: { lang, route } })),
+  );
+}
+
+interface Props { lang: Lang; route: PageRouteId }
+const { lang, route } = Astro.props;
+const Page = pages[route];
+---
+<Page lang={lang} />

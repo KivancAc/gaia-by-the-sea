@@ -1,3 +1,4 @@
 /* Loaded only inside <noscript> (Base.astro): without JS the booking form can't hand off,
    so hide it and leave the plain link to the engine. A file, because the CSP forbids inline styles. */
 #book .booking-form { display: none; } /* the id beats the component's scoped selector */
+#top .contact-form, #top .contact-status { display: none; } /* contact form needs JS (Turnstile) */

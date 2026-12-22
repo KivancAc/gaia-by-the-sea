@@ -2,26 +2,29 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo/gaia-dark.png';
 import LanguageSwitch from './LanguageSwitch.astro';
-import { t, type Lang, type RouteId } from '../i18n';
+import { pathFor, t, type Lang, type RouteId } from '../i18n';
 
 interface Props { lang: Lang; route: RouteId }
 const { lang, route } = Astro.props;
 const s = t(lang).nav;
+// Full paths, so the section links work from every page (same-page jumps on home).
+const home = pathFor('home', lang);
 ---
 <a href="#top" class="skip-link">{s.skip}</a>
 <header class="container site-header">
-  <a href="#top" aria-label={s.home} class="logo-link">
+  <a href={route === 'home' ? '#top' : home} aria-label={s.home} class="logo-link">
     <Image src={logo} alt="Gaia" width={120} height={42} loading="eager" />
   </a>
   <nav aria-label={s.main} class="main-nav">
-    <a href="#suites">{s.suites}</a>
-    <a href="#dining">{s.dining}</a>
-    <a href="#sea">{s.sea}</a>
-    <a href="#location">{s.location}</a>
+    <a href={`${home}#suites`}>{s.suites}</a>
+    <a href={`${home}#dining`}>{s.dining}</a>
+    <a href={`${home}#sea`}>{s.sea}</a>
+    <a href={`${home}#location`}>{s.location}</a>
+    <a href={pathFor('contact', lang)} aria-current={route === 'contact' ? 'page' : undefined}>{s.contact}</a>
   </nav>
   <div class="header-actions">
     <LanguageSwitch lang={lang} route={route} />
-    <a href="#book" class="btn btn-primary">{s.checkAvailability}</a>
+    <a href={`${home}#book`} class="btn btn-primary">{s.checkAvailability}</a>
   </div>
 </header>
 
@@ -61,6 +64,7 @@ const s = t(lang).nav;
     color: var(--ink);
   }
   .main-nav a:hover { color: var(--aegean); }
+  .main-nav a[aria-current='page'] { text-decoration: underline; text-underline-offset: 6px; }
   .header-actions { display: flex; align-items: center; gap: 24px; }
   @media (max-width: 600px) {
     .main-nav { gap: 0 24px; }
