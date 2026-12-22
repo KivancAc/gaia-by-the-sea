@@ -2,14 +2,8 @@
 title: Kişisel Verilerin Korunması Hakkında Aydınlatma Metni
 description: Gaia by the Sea web sitesinde kişisel verilerinizin KVKK kapsamında nasıl işlendiğini açıklayan aydınlatma metni.
 lead: Bu metin, web sitemizi ziyaret ettiğinizde kişisel verilerinizin 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") kapsamında nasıl işlendiğini açıklar.
+note: "TASLAK, Claude 2026-12-22. Otelin hukukçusu onaylamadan yayımlanamaz. Köşeli parantez içindeki BÜYÜK HARFLİ ifadeler eksik bilgilerdir; hepsi tamamlanmadan data/hotel.ts'deki privacyNoticeDate doldurulamaz. Otel bilgileri (unvan, adres, e-posta, telefon) bu dosyaya yazılmaz; sayfa onları data/hotel.ts'den gösterir."
 ---
-
-<!--
-TASLAK. Claude tarafından 2026-12-22'de yazıldı; otelin hukukçusu onaylamadan yayımlanamaz.
-Köşeli parantez içindeki BÜYÜK HARFLİ ifadeler eksik bilgilerdir; hepsi tamamlanmadan
-data/hotel.ts'deki privacyNoticeDate doldurulamaz (privacy.test.ts bunu denetler).
-Otel bilgileri (unvan, adres, e-posta, telefon) bu dosyaya yazılmaz; sayfa onları data/hotel.ts'den gösterir.
--->
 
 Web sitesi yalnızca otelimizi tanıtır, müsaitlik sorgunuzu rezervasyon sistemimize yönlendirir ve bize mesaj göndermenizi sağlar. Üyelik, takip, analiz ya da reklam amaçlı bir işleme yoktur.
 
@@ -23,7 +17,7 @@ Web sitesi yalnızca otelimizi tanıtır, müsaitlik sorgunuzu rezervasyon siste
 
 - Amaç: Mesajınızı yanıtlamak ve talebinizle ilgili sizinle iletişim kurmak. Pazarlama amacıyla kullanılmaz.
 - Hukuki sebep: KVKK m. 5/2-c (bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması) ve m. 5/2-f (meşru menfaat).
-- Form, istenmeyen otomatik gönderimlere karşı Cloudflare Turnstile ile korunur. Turnstile yalnızca formu doldurmaya başladığınızda yüklenir; bu sırada tarayıcınıza ait teknik veriler (IP adresi, tarayıcı bilgileri) Cloudflare tarafından işlenir. Sayfayı yalnızca görüntülediğinizde bu amaçla hiçbir istek gönderilmez.
+- Form, istenmeyen otomatik gönderimlere karşı Cloudflare Turnstile ile korunur. Turnstile yalnızca form alanlarından birine dokunduğunuzda yüklenir; bu sırada tarayıcınıza ait teknik veriler (IP adresi, tarayıcı bilgileri) Cloudflare tarafından işlenir. Formu gönderdiğinizde sunucumuz, doğrulama için IP adresinizi ve Turnstile sonucunu Cloudflare'e iletir. Sayfayı yalnızca görüntülediğinizde bu amaçla hiçbir istek gönderilmez.
 
 ### b) Müsaitlik sorgusu ve rezervasyon
 
@@ -34,7 +28,7 @@ Ana sayfadaki müsaitlik alanına giriş ve çıkış tarihlerinizi ve kişi say
 
 ### c) Dil seçimi
 
-- İlk ziyaretinizde sitenin dili, bulunduğunuz ülkeye göre seçilir (Türkiye'den Türkçe, diğer ülkelerden İngilizce). Ülke bilgisi, barındırma sağlayıcımız Cloudflare tarafından IP adresinizden türetilir ve yalnızca bu seçim için okunur; kaydedilmez, günlüklenmez ve tarayıcınıza gönderilmez.
+- Sitenin ana adresini kayıtlı bir dil seçimi olmadan açtığınızda dil, bulunduğunuz ülkeye göre seçilir (Türkiye'den Türkçe, diğer ülkelerden İngilizce). Ülke bilgisi, barındırma sağlayıcımız Cloudflare tarafından IP adresinizden türetilir ve yalnızca bu seçim için okunur; kaydedilmez, günlüklenmez ve tarayıcınıza gönderilmez.
 - Web sitesi yalnızca bir çerez kullanır: "lang". Bu çerez yalnızca sayfanın üst kısmındaki TR / EN seçeneğine tıkladığınızda oluşturulur, seçtiğiniz dili 12 ay boyunca hatırlar ve başka hiçbir bilgi içermez. Sitenin çalışması için zorunlu olduğundan açık rızanız aranmaz.
 - Hukuki sebep: KVKK m. 5/2-f (meşru menfaat).
 
@@ -82,7 +76,7 @@ Başvurunuzu, Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ'e uy
 
 ## 6. Çerezler ve takip
 
-Web sitesi yalnızca yukarıda açıklanan "lang" çerezini kullanır. Analiz, reklam ya da sosyal medya takip aracı yoktur. Zorunlu olmayan bir çerez ya da araç eklenecek olursa, önce açık rızanızı isteyen bir bildirim gösterilir.
+Web sitesi yalnızca yukarıda açıklanan "lang" çerezini kullanır. Analiz, reklam ya da sosyal medya takip aracı yoktur. "Haritada açın" ve Instagram bağlantıları sizi o hizmetlere götürür; tıklamadan önce hiçbir istek gönderilmez ve orada o hizmetlerin kendi metinleri geçerlidir. Zorunlu olmayan bir çerez ya da araç eklenecek olursa, önce açık rızanızı isteyen bir bildirim gösterilir.
 
 ## 7. Bu metindeki değişiklikler
 

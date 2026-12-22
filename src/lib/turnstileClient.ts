@@ -1,6 +1,6 @@
 /**
- * Cloudflare Turnstile in the browser, loaded only when the visitor first interacts with the
- * form, so merely viewing the contact page sends nothing to Cloudflare
+ * Cloudflare Turnstile in the browser, loaded only when the visitor first touches one of the
+ * form's fields, so merely viewing the contact page sends nothing to Cloudflare
  * (docs/decisions/2026-12-06-turnstile-on-interaction.md).
  */
 type TurnstileApi = {
@@ -63,8 +63,11 @@ export function setUpTurnstile(form: HTMLFormElement, siteKey: string, lang: str
     });
     document.head.append(script);
   };
-  form.addEventListener('focusin', load, { once: true });
-  form.addEventListener('pointerdown', load, { once: true });
+  // Bound to the fields, not the form: focusing the privacy link inside the form must not load it.
+  for (const el of form.querySelectorAll<HTMLElement>('input:not([type=hidden]), textarea, select')) {
+    el.addEventListener('focusin', load, { once: true });
+    el.addEventListener('pointerdown', load, { once: true });
+  }
 
   return {
     /** No site key means a misconfigured build: the caller shows the phone fallback. */

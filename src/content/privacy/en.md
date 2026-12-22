@@ -2,14 +2,8 @@
 title: Privacy Notice
 description: How your personal data is processed on the Gaia by the Sea website, under Türkiye's KVKK and the GDPR.
 lead: This notice explains how your personal data is processed when you visit our website, under Türkiye's Personal Data Protection Law No. 6698 ("KVKK") and, where it applies to you, the EU General Data Protection Regulation ("GDPR").
+note: "DRAFT, Claude 2026-12-22. Not to be published before the hotel's counsel approves it. Every UPPER-CASE phrase in square brackets is a missing fact; privacyNoticeDate in data/hotel.ts cannot be set until none remain. Hotel facts (legal entity, address, e-mail, phone) are never typed here; the page renders them from data/hotel.ts."
 ---
-
-<!--
-DRAFT, written by Claude on 2026-12-22; not to be published before the hotel's counsel approves it.
-Every UPPER-CASE phrase in square brackets is a missing fact; privacyNoticeDate in data/hotel.ts
-cannot be set until none remain (enforced by privacy.test.ts).
-Hotel facts (legal entity, address, e-mail, phone) are never typed here; the page renders them from data/hotel.ts.
--->
 
 The website only presents the hotel, hands your availability check to our reservation system and lets you send us a message. There are no accounts, no tracking, no analytics and no advertising.
 
@@ -23,7 +17,7 @@ When you fill in the form on the [Contact](/en/contact/) page we process your na
 
 - Purpose: to answer your message and to contact you about your request. Never for marketing.
 - Legal basis: KVKK art. 5/2-c (necessary for a contract or for steps before one) and art. 5/2-f (legitimate interest); under the GDPR, art. 6(1)(b) and (f).
-- The form is protected against automated spam by Cloudflare Turnstile. Turnstile loads only when you start filling in the form; at that point technical data about your browser (IP address, browser details) is processed by Cloudflare. Simply viewing the page sends no such request.
+- The form is protected against automated spam by Cloudflare Turnstile. Turnstile loads only when you touch one of the form's fields; at that point technical data about your browser (IP address, browser details) is processed by Cloudflare. When you send the form, our server passes your IP address and the Turnstile result to Cloudflare for verification. Simply viewing the page sends no such request.
 
 ### b) Availability check and booking
 
@@ -34,7 +28,7 @@ When you enter your arrival and departure dates and the number of guests on the 
 
 ### c) Language choice
 
-- On your first visit the site's language is chosen from the country you are visiting from (Turkish from Türkiye, English elsewhere). The country is derived from your IP address by our hosting provider, Cloudflare, and is read only for this choice; it is not stored, logged or sent to your browser.
+- When you open the site's root address without a saved language choice, the language is chosen from the country you are visiting from (Turkish from Türkiye, English elsewhere). The country is derived from your IP address by our hosting provider, Cloudflare, and is read only for this choice; it is not stored, logged or sent to your browser.
 - The website uses a single cookie, "lang". It is set only when you click TR / EN at the top of the page, remembers your chosen language for 12 months and contains nothing else. It is strictly necessary for the site to work, so no consent is asked for it.
 - Legal basis: KVKK art. 5/2-f and GDPR art. 6(1)(f) (legitimate interest).
 
@@ -82,7 +76,7 @@ You can apply in writing to the postal or e-mail address shown at the top of thi
 
 ## 6. Cookies and tracking
 
-The website uses only the "lang" cookie described above. There is no analytics, advertising or social-media tracking tool. If a non-essential cookie or tool is ever added, a notice asking for your consent will be shown first.
+The website uses only the "lang" cookie described above. There is no analytics, advertising or social-media tracking tool. The "Open in maps" and Instagram links take you to those services; nothing is sent before you click, and their own notices apply there. If a non-essential cookie or tool is ever added, a notice asking for your consent will be shown first.
 
 ## 7. Changes to this notice
 

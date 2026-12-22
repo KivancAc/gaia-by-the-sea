@@ -9,11 +9,13 @@ import { z } from 'astro/zod';
  * (src/content/privacy/privacy.test.ts enforces both).
  */
 const privacy = defineCollection({
-  loader: glob({ base: './src/content/privacy', pattern: '*.md' }),
+  loader: glob({ base: './src/content/privacy', pattern: '{tr,en}.md' }),
   schema: z.object({
     title: z.string().min(1),
     description: z.string().min(1),
     lead: z.string().min(1),
+    /** Editorial status for people editing the file; never rendered. */
+    note: z.string().optional(),
   }),
 });
 

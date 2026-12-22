@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { hotel } from '../../src/data/hotel';
 import { t } from '../../src/i18n';
+import { longDate } from '../../src/i18n/format';
 import { pathFor } from '../../src/i18n/routes';
 
 for (const lang of ['tr', 'en'] as const) {
@@ -7,12 +9,13 @@ for (const lang of ['tr', 'en'] as const) {
   const other = lang === 'tr' ? 'en' : 'tr';
 
   test.describe(`privacy ${path}`, () => {
-    test('renders the notice with its controller block and the unapproved [DATE] placeholder', async ({ page }) => {
+    test('renders the notice, the controller block and the approval date (or its placeholder)', async ({ page }) => {
       await page.goto(path);
       await expect(page.locator('main h1')).toBeVisible();
       await expect(page.locator('main .controller dt').first()).toHaveText(t(lang).privacy.legalEntity);
-      await expect(page.locator('main .controller')).toContainText('YİSEM TURİZM VE TİCARET ANONİM ŞİRKETİ');
-      await expect(page.locator('main .privacy-head .placeholder')).toHaveText('[DATE]');
+      await expect(page.locator('main .controller')).toContainText(hotel.legalEntity ?? '[LEGAL ENTITY]');
+      if (hotel.privacyNoticeDate) await expect(page.locator('main .privacy-head time')).toHaveText(longDate(hotel.privacyNoticeDate, lang));
+      else await expect(page.locator('main .privacy-head .placeholder')).toHaveText('[DATE]');
       expect(await page.locator('main .prose h2').count()).toBeGreaterThanOrEqual(6);
     });
 

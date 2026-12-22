@@ -18,6 +18,9 @@ export function otherLang(lang: Lang): Lang {
   return lang === 'tr' ? 'en' : 'tr';
 }
 
+/** Lifetime of the `lang` cookie: 12 months (CLAUDE.md, Language and URLs; stated in the privacy notice). */
+export const langCookieMaxAgeSeconds = 365 * 24 * 60 * 60;
+
 /** x-default points at the English version. */
 export const defaultLang: Lang = 'en';
 

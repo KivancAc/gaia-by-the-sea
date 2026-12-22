@@ -25,13 +25,13 @@ const s = t(lang).nav;
 </div>
 
 <script>
-  import { isLang } from '../i18n';
+  import { isLang, langCookieMaxAgeSeconds } from '../i18n';
   for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]')) {
     link.addEventListener('click', () => {
       const lang = link.dataset.langSwitch;
       if (!isLang(lang)) return;
       const secure = location.protocol === 'https:' ? '; Secure' : '';
-      document.cookie = `lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+      document.cookie = `lang=${lang}; Path=/; Max-Age=${langCookieMaxAgeSeconds}; SameSite=Lax${secure}`;
     });
   }
 </script>

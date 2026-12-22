@@ -30,6 +30,10 @@ for (const lang of ['tr', 'en'] as const) {
       await expect(page.locator('main h1')).toHaveText(s.title);
       await page.waitForTimeout(300);
       expect(hits).toEqual([]);
+      // The privacy link sits inside the form; reading it is not "filling in the form".
+      await page.locator('form[data-contact] a').first().focus();
+      await page.waitForTimeout(300);
+      expect(hits).toEqual([]);
       await page.locator('#contact-name').focus();
       await expect.poll(() => hits.length).toBe(1);
       expect(hits[0]).toContain('render=explicit');

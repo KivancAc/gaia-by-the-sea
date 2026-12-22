@@ -6,6 +6,7 @@ import Footer from '../Footer.astro';
 import { hotel } from '../../data/hotel';
 import { t, type Lang } from '../../i18n';
 import { longDate } from '../../i18n/format';
+import { findPlaceholders } from '../../content/privacy/placeholders';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -16,14 +17,24 @@ const entry = await getEntry('privacy', lang);
 if (!entry) throw new Error(`Missing privacy notice: src/content/privacy/${lang}.md`);
 const { Content } = await render(entry);
 
-// Business facts come from data/hotel.ts, never from the Markdown; a missing one is a visible placeholder.
+// Build-time gate (runs in `astro build` itself, not only in the tests): an indexable build may not
+// publish an unapproved notice, and an approved notice may not keep any [PLACEHOLDER].
 const date = hotel.privacyNoticeDate;
-const facts: Array<{ label: string; value: string | null; placeholder: string; href?: string | undefined }> = [
+const open = findPlaceholders(`${entry.data.title}\n${entry.data.description}\n${entry.data.lead}\n${entry.body ?? ''}`);
+if (import.meta.env.INDEXABLE === 'true' && !date) {
+  throw new Error('INDEXABLE build refused: the privacy notice is not approved (hotel.privacyNoticeDate is null).');
+}
+if (date && open.length) {
+  throw new Error(`privacyNoticeDate is set but ${lang}.md still has placeholders: ${open.join(', ')}`);
+}
+
+// Business facts come from data/hotel.ts, never from the Markdown; a missing one is a visible placeholder.
+const facts: Array<{ label: string; value: string | null; placeholder?: string; href?: string | undefined }> = [
   { label: s.legalEntity, value: hotel.legalEntity, placeholder: '[LEGAL ENTITY]' },
   { label: s.registeredAddress, value: hotel.controller.address, placeholder: '[CONTROLLER ADDRESS]' },
   { label: s.mersis, value: hotel.controller.mersis, placeholder: '[MERSİS]' },
   { label: s.email, value: hotel.email, placeholder: '[EMAIL]', href: hotel.email ? `mailto:${hotel.email}` : undefined },
-  { label: s.phone, value: hotel.phone.display, placeholder: '', href: `tel:${hotel.phone.tel}` },
+  { label: s.phone, value: hotel.phone.display, href: `tel:${hotel.phone.tel}` },
 ];
 ---
 <Base lang={lang} route="privacy" title={entry.data.title} description={entry.data.description}>
@@ -45,7 +56,7 @@ const facts: Array<{ label: string; value: string | null; placeholder: string; h
               <dt>{f.label}</dt>
               <dd>
                 {f.value
-                  ? f.href ? <a href={f.href}>{f.value}</a> : <span lang="tr">{f.value}</span>
+                  ? f.href ? <a href={f.href}>{f.value}</a> : <span lang={lang === 'en' ? 'tr' : undefined}>{f.value}</span>
                   : <span class="placeholder">{f.placeholder}</span>}
               </dd>
             </div>
