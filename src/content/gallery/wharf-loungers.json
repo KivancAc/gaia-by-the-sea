@@ -1,0 +1,9 @@
+{
+  "image": "../../assets/gallery/wharf-loungers.jpg",
+  "alt": {
+    "tr": "İskeledeki şezlonglar ve hasır şemsiyeler, arkada koy",
+    "en": "Loungers and straw parasols on the wharf, the bay behind"
+  },
+  "order": 1,
+  "showOnHome": true
+}

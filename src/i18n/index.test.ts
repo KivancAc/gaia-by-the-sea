@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { en } from './en';
 import { tr } from './tr';
-import { pickLanguage, routes, languages } from './index';
+import { fill } from './format';
+import { pickLanguage, routes, languages, t } from './index';
 
 describe('pickLanguage', () => {
   it('uses a saved choice over the country', () => {
@@ -69,5 +70,38 @@ describe('translations', () => {
   it('every route has a path in every language, under its language prefix', () => {
     for (const r of Object.values(routes))
       for (const lang of languages) expect(r[lang].startsWith(`/${lang}/`)).toBe(true);
+  });
+});
+
+describe('gallery viewer templates', () => {
+  // The viewer fills {n} and {total} at runtime (Lightbox.astro); the thumbnails use `open` at build time.
+  const vars = { n: '3', total: '24' };
+
+  it('counter and open carry both {n} and {total} in every language', () => {
+    for (const lang of languages)
+      for (const key of ['counter', 'open'] as const) {
+        const template = t(lang).gallery[key];
+        expect(template, `${lang}.gallery.${key}`).toContain('{n}');
+        expect(template, `${lang}.gallery.${key}`).toContain('{total}');
+      }
+  });
+
+  it('render with fill() to text that shows both numbers and keeps no brace', () => {
+    for (const lang of languages)
+      for (const key of ['counter', 'open'] as const) {
+        const rendered = fill(t(lang).gallery[key], vars);
+        expect(rendered, `${lang}.gallery.${key}`).not.toMatch(/[{}]/);
+        expect(rendered).toContain(vars.n);
+        expect(rendered).toContain(vars.total);
+        expect(rendered.trim()).not.toBe('');
+      }
+  });
+
+  it('use no token other than n and total anywhere in the gallery section', () => {
+    for (const lang of languages)
+      for (const [key, value] of Object.entries(t(lang).gallery)) {
+        const tokens = [...value.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
+        for (const token of tokens) expect(['n', 'total'], `${lang}.gallery.${key} uses {${token}}`).toContain(token);
+      }
   });
 });

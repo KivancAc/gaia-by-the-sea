@@ -1,0 +1,171 @@
+---
+import { t, type Lang } from '../i18n';
+
+/**
+ * The gallery page's full-screen viewer: one <dialog>, one <img> (spec feature 5).
+ * It reads what the thumbnails already carry (srcset, sizes, alt, the link's href), so the
+ * page has one data path. Opened by the script below; without JS the thumbnails stay plain links.
+ */
+interface Props { lang: Lang }
+const s = t(Astro.props.lang).gallery;
+---
+<dialog
+  class="lightbox"
+  data-lightbox
+  data-counter={s.counter}
+  aria-label={s.viewer}
+>
+  <button type="button" class="lb-btn lb-close" data-lb-close aria-label={s.close}>×</button>
+  <button type="button" class="lb-btn lb-prev" data-lb-prev aria-label={s.previous}>‹</button>
+  <figure class="lb-figure">
+    <img data-lb-img alt="" sizes="(orientation: portrait) 100vw, 67vh" />
+    <figcaption class="caption" data-lb-caption></figcaption>
+  </figure>
+  <button type="button" class="lb-btn lb-next" data-lb-next aria-label={s.next}>›</button>
+  <p class="visually-hidden" role="status" data-lb-status></p>
+</dialog>
+
+<script>
+  import { swipeDirection, wrap } from '../lib/lightbox';
+  import { fill } from '../i18n/format';
+
+  function setUp(dialog: HTMLDialogElement, thumbs: HTMLAnchorElement[]) {
+    const img = dialog.querySelector<HTMLImageElement>('[data-lb-img]');
+    const caption = dialog.querySelector<HTMLElement>('[data-lb-caption]');
+    const status = dialog.querySelector<HTMLElement>('[data-lb-status]');
+    const prev = dialog.querySelector<HTMLButtonElement>('[data-lb-prev]');
+    const next = dialog.querySelector<HTMLButtonElement>('[data-lb-next]');
+    const close = dialog.querySelector<HTMLButtonElement>('[data-lb-close]');
+    if (!img || !caption || !status || !prev || !next || !close || !thumbs.length) return;
+    const counter = dialog.dataset.counter ?? '';
+    let index = 0;
+
+    const show = (i: number) => {
+      index = wrap(i, 0, thumbs.length);
+      const thumb = thumbs[index];
+      const source = thumb?.querySelector('img');
+      if (!thumb || !source) return;
+      img.srcset = source.srcset;
+      img.src = thumb.href;
+      img.alt = source.alt;
+      caption.textContent = thumb.dataset.caption ?? '';
+      caption.hidden = !thumb.dataset.caption;
+      // Announced on every step: position and what the photo shows (the alt change itself is silent).
+      status.textContent = `${fill(counter, { n: String(index + 1), total: String(thumbs.length) })} ${source.alt}`;
+    };
+    const step = (delta: number) => show(wrap(index, delta, thumbs.length));
+
+    thumbs.forEach((thumb, i) => {
+      thumb.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return; // let "open in new tab" through
+        event.preventDefault();
+        show(i);
+        dialog.showModal();
+        close.focus();
+      });
+    });
+    prev.addEventListener('click', () => step(-1));
+    next.addEventListener('click', () => step(1));
+    close.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') step(-1);
+      if (event.key === 'ArrowRight') step(1);
+    });
+    // A click on the scrim closes; a click on the photo does nothing; a drag that became a swipe
+    // must not count as a click (the browser fires click on the dialog after pointerup).
+    let swiped = false;
+    dialog.addEventListener('click', (event) => {
+      if (swiped) {
+        swiped = false;
+        return;
+      }
+      if (event.target === dialog) dialog.close();
+    });
+    // Esc is native; on close, focus returns to the photo that was being viewed.
+    dialog.addEventListener('close', () => {
+      img.removeAttribute('srcset');
+      img.removeAttribute('src');
+      thumbs[index]?.focus();
+    });
+
+    let start: { x: number; y: number } | null = null;
+    dialog.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary) return;
+      swiped = false;
+      start = { x: event.clientX, y: event.clientY };
+    });
+    dialog.addEventListener('pointercancel', () => {
+      start = null;
+    });
+    dialog.addEventListener('pointerup', (event) => {
+      if (!start || !event.isPrimary) return;
+      const dir = swipeDirection(event.clientX - start.x, event.clientY - start.y);
+      start = null;
+      if (!dir) return;
+      swiped = true;
+      step(dir === 'next' ? 1 : -1);
+    });
+  }
+
+  const dialog = document.querySelector<HTMLDialogElement>('dialog[data-lightbox]');
+  const thumbs = [...document.querySelectorAll<HTMLAnchorElement>('a[data-lb-thumb]')];
+  if (dialog && typeof dialog.showModal === 'function') setUp(dialog, thumbs);
+</script>
+
+<style>
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--scrim);
+    color: var(--on-aegean);
+    touch-action: pinch-zoom;
+  }
+  .lightbox::backdrop { background: transparent; }
+  .lb-figure {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 72px 80px 24px;
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+  .lb-figure img { max-width: 100%; max-height: 100%; min-height: 0; flex: 0 1 auto; width: auto; height: auto; object-fit: contain; pointer-events: auto; }
+  .lb-figure figcaption { text-align: center; max-width: 60ch; }
+  .lb-figure figcaption[hidden] { display: none; }
+  .lb-btn {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--on-aegean);
+    border-radius: var(--radius-arch);
+    background: transparent;
+    color: var(--on-aegean);
+    font: 28px/1 var(--font-serif);
+    cursor: pointer;
+  }
+  .lb-btn:hover { background: var(--on-aegean); color: var(--ink); }
+  .lb-btn:focus-visible { outline-color: var(--on-aegean); }
+  .lb-close { top: 16px; right: 16px; }
+  .lb-prev { left: 16px; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: 16px; top: 50%; transform: translateY(-50%); }
+  /* Phones swipe; the side buttons would cover the photo's edges. */
+  @media (max-width: 600px) {
+    .lb-figure { padding: 72px 16px 24px; }
+    .lb-prev, .lb-next { display: none; }
+  }
+</style>

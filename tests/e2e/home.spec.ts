@@ -10,7 +10,7 @@ for (const lang of ['en', 'tr'] as const) {
 
     test('has every design section in order', async ({ page }) => {
       const ids = await page.locator('main > section, footer').evaluateAll((els) => els.map((e) => e.id).filter(Boolean));
-      expect(ids).toEqual(['book', 'suites', 'dining', 'sea', 'location', 'contact']);
+      expect(ids).toEqual(['book', 'suites', 'dining', 'sea', 'location', 'gallery', 'contact']);
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       // Light DOM only: the dev toolbar adds its own headings inside a shadow root.
       expect(await page.evaluate(() => document.querySelectorAll('h1').length)).toBe(1);
@@ -154,7 +154,7 @@ test('screenshots', async ({ page }, info) => {
     await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 60_000 });
     const dir = `test-results/shots/${info.project.name}-${lang}`;
     await page.screenshot({ path: `${dir}/full.png`, fullPage: true });
-    const parts = ['header', 'main > section:nth-of-type(1)', '#book', '#suites', '#dining', '#sea', '#location', 'footer'];
+    const parts = ['header', 'main > section:nth-of-type(1)', '#book', '#suites', '#dining', '#sea', '#location', '#gallery', 'footer'];
     for (const [i, sel] of parts.entries()) {
       await page.locator(sel).first().screenshot({ path: `${dir}/${i}.png` });
     }

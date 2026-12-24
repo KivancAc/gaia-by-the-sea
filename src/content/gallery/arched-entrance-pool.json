@@ -1,0 +1,9 @@
+{
+  "image": "../../assets/gallery/arched-entrance-pool.jpg",
+  "alt": {
+    "tr": "Ağaçların arasında kemerli giriş ve küçük havuz",
+    "en": "An arched entrance and a plunge pool among the trees"
+  },
+  "order": 6,
+  "showOnHome": true
+}

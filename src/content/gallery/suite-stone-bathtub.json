@@ -1,0 +1,9 @@
+{
+  "image": "../../assets/gallery/suite-stone-bathtub.jpg",
+  "alt": {
+    "tr": "Taş küvetli, hasır sarkıt lambalı bir süit",
+    "en": "A suite with a stone bathtub and a raffia pendant lamp"
+  },
+  "order": 3,
+  "showOnHome": true
+}

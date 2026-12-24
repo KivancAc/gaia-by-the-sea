@@ -1,0 +1,9 @@
+{
+  "image": "../../assets/gallery/lounge.jpg",
+  "alt": {
+    "tr": "Hasır ve ahşapla döşenmiş ortak oturma alanı",
+    "en": "The shared lounge, furnished in rattan and wood"
+  },
+  "order": 4,
+  "showOnHome": true
+}

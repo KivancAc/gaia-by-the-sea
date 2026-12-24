@@ -18,7 +18,7 @@ Users:
 
 ## Core features
 
-1. **Home page** built from the design (`docs/design/export-2026-11-27/Main.dc.html`). Sections, in order: header (logo, nav: Suites · Dining · The sea · Finding us · Contact, "Check availability" button) → hero with booking bar → introduction (Small · Quiet · Together) → Suites (Garden suites, Sea-view suites, amenities) → Dining (Ritüel, opening hours, "Reserve a table") → The sea (wharf) → Finding us (address, travel times, check-in/out, parking, map) → closing call to action → footer (reservations phone/e-mail, address, Instagram, legal entity, privacy link).
+1. **Home page** built from the design (`docs/design/export-2026-11-27/Main.dc.html`). Sections, in order: header (logo, nav: Suites · Dining · The sea · Gallery · Finding us · Contact, "Check availability" button) → hero with booking bar → introduction (Small · Quiet · Together) → Suites (Garden suites, Sea-view suites, amenities) → Dining (Ritüel, opening hours, "Reserve a table") → The sea (wharf) → Finding us (address, travel times, check-in/out, parking, map) → closing call to action → footer (reservations phone/e-mail, address, Instagram, legal entity, privacy link).
 2. **Bilingual: Turkish and English.**
    - On a visitor's first visit, the site picks the language from the visitor's location: Turkish when the visitor is in Türkiye, English everywhere else.
    - A visible language switcher (TR / EN) is on every page. Once a visitor chooses a language, the site uses that choice on later visits and does not override it by location.
@@ -39,7 +39,10 @@ Users:
    - A failed send is not recorded anywhere (owner, 2026-12-24: "as on the existing site", a WordPress form with no error record visible to the hotel). Workers logging stays off and the privacy notice's no-log sentence stands; the visitor sees the error with the reservation phone and e-mail.
    - Spam protection: honeypot, minimum fill time of 3 seconds, Cloudflare Turnstile (loaded on first interaction with the form) and a rate limit.
 5. **Gallery.** Photos of the suites, garden, restaurant, wharf and surroundings, viewable full-screen and navigable by swipe on phones and by keyboard and mouse on desktop.
-   - Both a short gallery section on the home page and a full gallery page (hotel, 2026-12-23). Photos come from a Google Drive folder of originals the hotel will send. **Open:** the design for both (Claude Design).
+   - Both a short gallery section on the home page and a full gallery page (hotel, 2026-12-23). Built from the existing design system, no separate canvas (owner, 2026-12-24; `docs/decisions/2026-12-24-gallery-from-design-system.md`).
+   - Home section (after Finding us): the first six photos flagged for the home page, cropped 4:5, each linking to the gallery page, with a "See all photos" link. Gallery page (`/tr/galeri/`, `/en/gallery/`, in the main navigation): every photo in a 3-column grid (2 on phones) at 2:3; a photo opens full-screen in a viewer with previous/next buttons, arrow keys, swipe and Escape; focus returns to the photo on close. Without JavaScript each thumbnail is a plain link to the 1200px image.
+   - Data: one JSON file per photo in `src/content/gallery/` (image, alt text per language, optional caption per language, order, show-on-home flag), validated at build; photos in `src/assets/gallery/`, EXIF stripped, served as WebP only. Duplicate orders or a wrong number of home flags never fail the build (the future staff CMS edits these files).
+   - Photo set: the hotel's 2024 shoot (80 frames, received 2026-12-24); the first selection is 24 frames without people. **Open:** the photographer's web licence and model releases (needed before publication, not before build); restaurant, food and wide exterior photos are missing from the set.
 6. **Table reservation at Ritüel.** The design has a "Reserve a table" button.
    - A plain link to the restaurant's WhatsApp line, +90 531 981 35 53 (hotel, 2026-12-23); nothing loads until the visitor clicks.
 7. **Map and directions.** "Open in maps" opens the hotel's location in the visitor's maps app.

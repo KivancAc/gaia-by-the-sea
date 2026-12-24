@@ -18,5 +18,7 @@ describe('routes', () => {
     expect(pathFor('contact', 'en')).toBe('/en/contact/');
     expect(pathFor('privacy', 'tr')).toBe('/tr/gizlilik/');
     expect(pathFor('privacy', 'en')).toBe('/en/privacy/');
+    expect(pathFor('gallery', 'tr')).toBe('/tr/galeri/');
+    expect(pathFor('gallery', 'en')).toBe('/en/gallery/');
   });
 });

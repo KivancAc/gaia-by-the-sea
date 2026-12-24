@@ -8,6 +8,7 @@ export const routes = {
   home: { tr: '/tr/', en: '/en/' },
   contact: { tr: '/tr/iletisim/', en: '/en/contact/' },
   privacy: { tr: '/tr/gizlilik/', en: '/en/privacy/' },
+  gallery: { tr: '/tr/galeri/', en: '/en/gallery/' },
 } as const satisfies Record<string, Record<Lang, string>>;
 
 export type RouteId = keyof typeof routes;

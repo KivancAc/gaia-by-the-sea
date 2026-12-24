@@ -1,0 +1,58 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { pathFor, t, type Lang } from '../i18n';
+import { galleryImage, gallerySrc, homeSelection } from '../lib/gallery';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).gallery;
+const photos = homeSelection(await getCollection('gallery'));
+const page = pathFor('gallery', lang);
+---
+{photos.length > 0 && (
+  <section id="gallery" class="container gallery">
+    <div class="gallery-head">
+      <div class="gallery-title">
+        <p class="label eyebrow-olive">{s.eyebrow}</p>
+        <h2 class="h1">{s.homeTitle}</h2>
+      </div>
+      <p class="gallery-body">{s.homeBody}</p>
+    </div>
+    <ul class="gallery-grid">
+      {photos.map((photo) => (
+        <li>
+          <a href={page}>
+            <Image src={photo.data.image} alt={photo.data.alt[lang]} widths={[...galleryImage.widths]} sizes={galleryImage.sizes} width={gallerySrc.width} height={gallerySrc.height} class="photo gallery-photo" />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a href={page} class="text-link">{s.seeAll}</a>
+  </section>
+)}
+
+<style>
+  .gallery { padding-top: 96px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 48px; align-items: flex-start; }
+  .gallery-head {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+    gap: 24px 96px;
+    align-items: end;
+  }
+  .gallery-title { display: flex; flex-direction: column; gap: 20px; }
+  .gallery-body { max-width: 520px; }
+  .gallery-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .gallery-grid a { display: block; border-radius: var(--radius-lg); }
+  .gallery-photo { aspect-ratio: 4 / 5; height: auto; background: var(--raffia); }
+  @media (max-width: 600px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+</style>

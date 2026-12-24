@@ -1,0 +1,9 @@
+{
+  "image": "../../assets/gallery/seaside-terrace.jpg",
+  "alt": {
+    "tr": "Deniz kenarındaki teras, önünde koyun mavi suları",
+    "en": "The seaside terrace and the blue of the bay"
+  },
+  "order": 5,
+  "showOnHome": true
+}

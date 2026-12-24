@@ -137,6 +137,8 @@ p { margin: 0; }
 
 .placeholder { font-family: var(--font-sans); }
 
+/* The gallery viewer is modal: the page behind must not scroll under it. */
+body:has(dialog[open]) { overflow: hidden; }
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;

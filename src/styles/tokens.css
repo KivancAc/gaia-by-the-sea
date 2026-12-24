@@ -17,6 +17,8 @@
   --danger: #8f1d2c;
   /* Rule colour on aegean-deep, as used in the design (not a named token). */
   --rule-on-deep: #5c7f88;
+  /* Derived: the full-screen photo viewer's scrim, ink at 92% (no literal colour outside this file). */
+  --scrim: color-mix(in srgb, var(--ink) 92%, transparent);
 
   --space-1: 4px;
   --space-2: 8px;

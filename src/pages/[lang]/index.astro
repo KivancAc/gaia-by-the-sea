@@ -8,6 +8,7 @@ import Suites from '../../components/Suites.astro';
 import Dining from '../../components/Dining.astro';
 import Sea from '../../components/Sea.astro';
 import Location from '../../components/Location.astro';
+import Gallery from '../../components/Gallery.astro';
 import Closing from '../../components/Closing.astro';
 import Footer from '../../components/Footer.astro';
 import { getImage } from 'astro:assets';
@@ -40,6 +41,7 @@ const hero = await getImage({ src: heroPhoto, ...heroImage });
     <Dining lang={lang} />
     <Sea lang={lang} />
     <Location lang={lang} />
+    <Gallery lang={lang} />
     <Closing lang={lang} />
   </main>
   <Footer lang={lang} />

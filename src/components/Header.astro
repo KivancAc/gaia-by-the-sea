@@ -19,6 +19,7 @@ const home = pathFor('home', lang);
     <a href={`${home}#suites`}>{s.suites}</a>
     <a href={`${home}#dining`}>{s.dining}</a>
     <a href={`${home}#sea`}>{s.sea}</a>
+    <a href={pathFor('gallery', lang)} aria-current={route === 'gallery' ? 'page' : undefined}>{s.gallery}</a>
     <a href={`${home}#location`}>{s.location}</a>
     <a href={pathFor('contact', lang)} aria-current={route === 'contact' ? 'page' : undefined}>{s.contact}</a>
   </nav>

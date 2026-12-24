@@ -1,0 +1,68 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Header from '../Header.astro';
+import Footer from '../Footer.astro';
+import Lightbox from '../Lightbox.astro';
+import { t, type Lang } from '../../i18n';
+import { galleryImage, gallerySrc, sortGallery, viewerHeight, viewerWidth } from '../../lib/gallery';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).gallery;
+const photos = sortGallery(await getCollection('gallery'));
+// Each thumbnail links to its viewer-size image (the same 1200w file as in the srcset),
+// so without JS a photo still opens full-size.
+const items = await Promise.all(
+  photos.map(async (photo) => ({ photo, full: await getImage({ src: photo.data.image, width: viewerWidth, height: viewerHeight }) })),
+);
+---
+<Base lang={lang} route="gallery" title={s.metaTitle} description={s.metaDescription}>
+  <Header lang={lang} route="gallery" />
+  <main id="top" class="gallery-page">
+    <div class="container gallery-inner">
+      <div class="gallery-intro">
+        <p class="label eyebrow-olive">{s.eyebrow}</p>
+        <h1 class="h1">{s.title}</h1>
+        <p class="lead">{s.lead}</p>
+      </div>
+      <ul class="gallery-grid">
+        {items.map(({ photo, full }, i) => (
+          <li>
+            <a href={full.src} data-lb-thumb data-caption={photo.data.caption?.[lang]}>
+              <Image
+                src={photo.data.image}
+                alt={photo.data.alt[lang]}
+                widths={[...galleryImage.widths]}
+                sizes={galleryImage.sizes}
+                width={gallerySrc.width}
+                height={gallerySrc.height}
+                loading={i < 3 ? 'eager' : 'lazy'}
+                class="photo gallery-photo"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <Lightbox lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</Base>
+
+<style>
+  .gallery-inner { padding-top: 64px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 48px; }
+  .gallery-intro { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
+  .gallery-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .gallery-grid a { display: block; border-radius: var(--radius-lg); }
+  .gallery-photo { aspect-ratio: 2 / 3; height: auto; background: var(--raffia); }
+  @media (max-width: 600px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+</style>

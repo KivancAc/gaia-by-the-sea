@@ -1,6 +1,7 @@
 ---
 import ContactPage from '../../components/pages/ContactPage.astro';
 import PrivacyPage from '../../components/pages/PrivacyPage.astro';
+import GalleryPage from '../../components/pages/GalleryPage.astro';
 import { languages, pageRoutes, slugFor, type Lang, type PageRouteId } from '../../i18n';
 
 // Every page except home, generated from the slug map in i18n/routes.ts.
@@ -8,6 +9,7 @@ import { languages, pageRoutes, slugFor, type Lang, type PageRouteId } from '../
 const pages: Record<PageRouteId, typeof ContactPage> = {
   contact: ContactPage,
   privacy: PrivacyPage,
+  gallery: GalleryPage,
 };
 
 export function getStaticPaths() {
