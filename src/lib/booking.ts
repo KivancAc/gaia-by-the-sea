@@ -10,34 +10,78 @@ import type { Lang } from '../i18n';
  * checked 2026-12-05): checkin / checkout as YYYY-MM-DD, adult, language. The engine serves
  * Turkish at its root and English under /en/ (/tr/ is a 404), so the base URL is per language;
  * `language` is sent as well because the root otherwise follows the browser's language.
+ * `currency` (engine codes; it also accepts GBP, which the hotel did not ask for) is always sent:
+ * TRY from the Turkish page, EUR from the English page, or the visitor's pick in the booking bar
+ * (hotel, 2026-12-23; docs/decisions/2026-12-24-currency-switch-no-persistence.md).
  * If `baseUrl` is null, buildBookingUrl returns null and the booking bar shows the phone number.
  */
+export const currencies = ['TRY', 'EUR', 'USD'] as const;
+export type Currency = (typeof currencies)[number];
+export function isCurrency(value: unknown): value is Currency {
+  return typeof value === 'string' && (currencies as readonly string[]).includes(value);
+}
+
 export const bookingConfig: {
   baseUrl: Record<Lang, string> | null;
   /** The only host a hand-off may go to, so a bad config can never become an open redirect. */
   host: string;
   /** Dates are always sent as ISO YYYY-MM-DD, which the engine expects. */
-  params: { arrival: string; departure: string; adults: string; lang: string };
+  params: { arrival: string; departure: string; adults: string; lang: string; currency: string };
   langCodes: Record<Lang, string>;
+  /** The currencies offered, in display order (spec feature 3). */
+  currencies: readonly Currency[];
+  /** The currency the hand-off uses when the visitor picks none. */
+  defaultCurrency: Record<Lang, Currency>;
 } = {
   baseUrl: {
     tr: 'https://gaiabythesea.rezervasyonal.com/',
     en: 'https://gaiabythesea.rezervasyonal.com/en/',
   },
   host: 'gaiabythesea.rezervasyonal.com',
-  params: { arrival: 'checkin', departure: 'checkout', adults: 'adult', lang: 'language' },
+  params: { arrival: 'checkin', departure: 'checkout', adults: 'adult', lang: 'language', currency: 'currency' },
   langCodes: { tr: 'tr', en: 'en' },
+  currencies,
+  defaultCurrency: { tr: 'TRY', en: 'EUR' },
 };
 
-/** The engine's landing page in `lang` (the no-JS fallback), or null while unconfigured. */
-export function bookingLandingUrl(lang: Lang, config = bookingConfig): string | null {
-  const base = config.baseUrl?.[lang];
-  if (!base || !URL.canParse(base)) return null; // a malformed config falls back to the phone notice
-  const url = new URL(base);
-  return url.protocol === 'https:' && url.hostname === config.host ? url.toString() : null;
+/** The currency a hand-off from `lang` uses: the visitor's pick if it is one we offer, else the language default. */
+export function resolveCurrency(lang: Lang, pick?: string | null, config = bookingConfig): Currency {
+  return isCurrency(pick) && config.currencies.includes(pick) ? pick : config.defaultCurrency[lang];
 }
 
-export type BookingRequest = { arrival: string; departure: string; adults: number; lang: Lang };
+/** The engine's base URL in `lang` after the safety checks, or null while unconfigured. */
+function engineBase(lang: Lang, config: typeof bookingConfig): URL | null {
+  const base = config.baseUrl?.[lang];
+  if (!base) return null;
+  let url: URL;
+  try {
+    url = new URL(base); // not URL.canParse: this runs in the browser, and Safari < 17 lacks it
+  } catch {
+    return null; // a malformed config falls back to the phone notice
+  }
+  return url.protocol === 'https:' && url.hostname === config.host ? url : null;
+}
+
+/**
+ * The engine's landing page in `lang` with that language's default currency (the no-JS
+ * fallback, which cannot know a visitor's pick), or null while unconfigured.
+ */
+export function bookingLandingUrl(lang: Lang, config = bookingConfig): string | null {
+  const url = engineBase(lang, config);
+  if (!url) return null;
+  url.searchParams.set(config.params.lang, config.langCodes[lang]);
+  url.searchParams.set(config.params.currency, config.defaultCurrency[lang]);
+  return url.toString();
+}
+
+export type BookingRequest = {
+  arrival: string;
+  departure: string;
+  adults: number;
+  lang: Lang;
+  /** The visitor's pick as read from the form; anything not offered → the language default. A currency problem never blocks a booking. */
+  currency?: string | null | undefined;
+};
 
 export type BookingError = 'arrivalMissing' | 'arrivalPast' | 'departureMissing' | 'departureOrder';
 
@@ -85,14 +129,14 @@ export function validateBooking(
 
 /** Returns the engine URL, or null while the engine is not configured. */
 export function buildBookingUrl(req: BookingRequest, config = bookingConfig): string | null {
-  const base = bookingLandingUrl(req.lang, config);
-  if (!base) return null;
+  const url = engineBase(req.lang, config);
+  if (!url) return null;
   // Defence in depth: never hand off malformed dates (bad targets are refused above).
   if (!isRealDate(req.arrival) || !isRealDate(req.departure)) return null;
-  const url = new URL(base);
   url.searchParams.set(config.params.arrival, req.arrival);
   url.searchParams.set(config.params.departure, req.departure);
   url.searchParams.set(config.params.adults, String(req.adults === 1 ? 1 : 2));
   url.searchParams.set(config.params.lang, config.langCodes[req.lang]);
+  url.searchParams.set(config.params.currency, resolveCurrency(req.lang, req.currency, config));
   return url.toString();
 }

@@ -1,12 +1,13 @@
 ---
 import { hotel } from '../data/hotel';
 import { t, type Lang } from '../i18n';
-import { bookingLandingUrl } from '../lib/booking';
+import { bookingConfig, bookingLandingUrl, resolveCurrency } from '../lib/booking';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t(lang).booking;
 const landing = bookingLandingUrl(lang);
+const defaultCurrency = resolveCurrency(lang);
 ---
 <section id="book" aria-label={s.label} class="booking">
   <!-- Fields have no `name`, so without JS no stay dates ever reach a URL or a log;
@@ -38,6 +39,14 @@ const landing = bookingLandingUrl(lang);
         <option value="1">{s.oneAdult}</option>
       </select>
     </div>
+    <div class="field field-currency">
+      <label for="currency" class="label">{s.currency}</label>
+      <select id="currency">
+        {bookingConfig.currencies.map((code) => (
+          <option value={code} selected={code === defaultCurrency}>{s.currencyNames[code]}</option>
+        ))}
+      </select>
+    </div>
     <button type="submit" class="btn btn-primary">{s.submit}</button>
   </form>
   <!-- Live region outside the flex row: empty takes no space, filled is announced. -->
@@ -63,6 +72,7 @@ const landing = bookingLandingUrl(lang);
     const arrive = form.querySelector<HTMLInputElement>('#arrive');
     const leave = form.querySelector<HTMLInputElement>('#leave');
     const guests = form.querySelector<HTMLSelectElement>('#guests');
+    const currency = form.querySelector<HTMLSelectElement>('#currency');
     const arriveError = form.querySelector<HTMLElement>('#arrive-error');
     const leaveError = form.querySelector<HTMLElement>('#leave-error');
     if (!arrive || !leave || !guests || !arriveError || !leaveError) return;
@@ -112,6 +122,8 @@ const landing = bookingLandingUrl(lang);
         departure: leave.value,
         adults: Number(guests.value),
         lang,
+        // The choice lives only in this select: no cookie, no storage (decision 2026-12-24).
+        currency: currency?.value,
       });
       if (url) window.location.assign(url);
       else notice.hidden = false; // inside role="status": announced
@@ -134,7 +146,7 @@ const landing = bookingLandingUrl(lang);
     gap: 24px;
   }
   .field { flex: 1 1 200px; display: flex; flex-direction: column; gap: 8px; }
-  .field-guests { flex-basis: 160px; }
+  .field-guests, .field-currency { flex: 1 1 140px; }
   .field .label { color: var(--ink-muted); }
   input, select {
     width: 100%;

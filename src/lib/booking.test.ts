@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { bookingConfig, bookingLandingUrl, buildBookingUrl, hotelToday, nextDay, validateBooking } from './booking';
+import { bookingConfig, bookingLandingUrl, buildBookingUrl, currencies, hotelToday, isCurrency, nextDay, resolveCurrency, validateBooking } from './booking';
+import { t } from '../i18n';
 
 /** Same engine URL for both languages, for tests that are not about the per-language split. */
 const both = (u: string) => ({ tr: u, en: u });
@@ -51,7 +52,7 @@ describe('buildBookingUrl', () => {
   });
   it('builds the URL from config only', () => {
     const url = buildBookingUrl(req, { ...bookingConfig, host: testHost, baseUrl: both('https://engine.example/hotel?id=7') });
-    expect(url).toBe('https://engine.example/hotel?id=7&checkin=2026-07-01&checkout=2026-07-04&adult=2&language=tr');
+    expect(url).toBe('https://engine.example/hotel?id=7&checkin=2026-07-01&checkout=2026-07-04&adult=2&language=tr&currency=TRY');
   });
   it('only ever sends one or two adults', () => {
     const cfg = { ...bookingConfig, host: testHost, baseUrl: both('https://engine.example/') };
@@ -154,8 +155,23 @@ describe('edge cases: buildBookingUrl', () => {
     expect(new URL(url ?? '').searchParams.get('language')).toBe('EN-GB');
   });
   it('uses the parameter names from config only', () => {
-    const url = buildBookingUrl(req, { ...cfg, params: { arrival: 'a', departure: 'd', adults: 'p', lang: 'l' } });
-    expect(url).toBe('https://engine.example/?a=2026-07-01&d=2026-07-04&p=2&l=en');
+    const url = buildBookingUrl(req, { ...cfg, params: { arrival: 'a', departure: 'd', adults: 'p', lang: 'l', currency: 'c' } });
+    expect(url).toBe('https://engine.example/?a=2026-07-01&d=2026-07-04&p=2&l=en&c=EUR');
+  });
+  it('honours an offered currency on either language', () => {
+    expect(new URL(buildBookingUrl({ ...req, currency: 'USD' }, cfg) ?? '').searchParams.get('currency')).toBe('USD');
+    expect(new URL(buildBookingUrl({ ...req, lang: 'tr', currency: 'EUR' }, cfg) ?? '').searchParams.get('currency')).toBe('EUR');
+  });
+  it('falls back to the language default for an unknown currency, never to null', () => {
+    for (const currency of ['GBP', 'usd', ' USD', '', null, undefined]) {
+      const url = buildBookingUrl({ ...req, lang: 'tr', ...(currency === undefined ? {} : { currency }) }, cfg);
+      expect(url, String(currency)).not.toBeNull();
+      expect(new URL(url ?? '').searchParams.get('currency'), String(currency)).toBe('TRY');
+    }
+  });
+  it('overwrites a currency already in the base URL', () => {
+    const url = buildBookingUrl(req, { ...cfg, baseUrl: both('https://engine.example/?currency=GBP') });
+    expect(new URL(url ?? '').searchParams.getAll('currency')).toEqual(['EUR']);
   });
   it('overwrites a same-named parameter already in the base URL instead of sending it twice', () => {
     const url = buildBookingUrl(req, { ...cfg, baseUrl: both('https://engine.example/?language=xx') });
@@ -166,26 +182,54 @@ describe('edge cases: buildBookingUrl', () => {
   });
 });
 
+describe('currency config', () => {
+  it('offers exactly TRY, EUR and USD in that order (hotel, 2026-12-23)', () => {
+    expect(bookingConfig.currencies).toEqual(['TRY', 'EUR', 'USD']);
+    expect(new Set(currencies).size).toBe(currencies.length);
+  });
+  it('defaults to TRY on the Turkish page and EUR on the English page', () => {
+    expect(bookingConfig.defaultCurrency).toEqual({ tr: 'TRY', en: 'EUR' });
+    for (const c of Object.values(bookingConfig.defaultCurrency)) expect(currencies).toContain(c);
+  });
+  it('isCurrency accepts the tuple only', () => {
+    for (const c of currencies) expect(isCurrency(c)).toBe(true);
+    for (const bad of ['GBP', 'try', 'EUR ', '', null, undefined, 1]) expect(isCurrency(bad), String(bad)).toBe(false);
+  });
+  it('resolveCurrency: the pick if offered, else the language default', () => {
+    expect(resolveCurrency('tr', 'USD')).toBe('USD');
+    expect(resolveCurrency('tr', 'GBP')).toBe('TRY');
+    expect(resolveCurrency('en', null)).toBe('EUR');
+    expect(resolveCurrency('en', 'TRY', { ...bookingConfig, currencies: ['EUR'] })).toBe('EUR');
+  });
+  it('every offered currency has a non-empty label in both languages, and no extra labels', () => {
+    for (const lang of ['en', 'tr'] as const) {
+      const names = t(lang).booking.currencyNames;
+      expect(Object.keys(names)).toEqual([...currencies]);
+      for (const c of currencies) expect(names[c].trim()).not.toBe('');
+    }
+  });
+});
+
 describe('the configured Elektraweb engine', () => {
   const req = { arrival: '2027-06-10', departure: '2027-06-13', adults: 2 };
 
   it('sends Turkish visitors to the engine root with language=tr', () => {
     expect(buildBookingUrl({ ...req, lang: 'tr' })).toBe(
-      'https://gaiabythesea.rezervasyonal.com/?checkin=2027-06-10&checkout=2027-06-13&adult=2&language=tr',
+      'https://gaiabythesea.rezervasyonal.com/?checkin=2027-06-10&checkout=2027-06-13&adult=2&language=tr&currency=TRY',
     );
   });
   it('sends English visitors to /en/ with language=en', () => {
     expect(buildBookingUrl({ ...req, adults: 1, lang: 'en' })).toBe(
-      'https://gaiabythesea.rezervasyonal.com/en/?checkin=2027-06-10&checkout=2027-06-13&adult=1&language=en',
+      'https://gaiabythesea.rezervasyonal.com/en/?checkin=2027-06-10&checkout=2027-06-13&adult=1&language=en&currency=EUR',
     );
   });
   it('never uses the engine’s /tr/ path, which is a 404', () => {
     expect(buildBookingUrl({ ...req, lang: 'tr' })).not.toContain('/tr/');
     expect(bookingLandingUrl('tr')).not.toContain('/tr/');
   });
-  it('gives a landing page per language for the no-JS fallback', () => {
-    expect(bookingLandingUrl('tr')).toBe('https://gaiabythesea.rezervasyonal.com/');
-    expect(bookingLandingUrl('en')).toBe('https://gaiabythesea.rezervasyonal.com/en/');
+  it('gives a landing page per language, with that language’s default currency, for the no-JS fallback', () => {
+    expect(bookingLandingUrl('tr')).toBe('https://gaiabythesea.rezervasyonal.com/?language=tr&currency=TRY');
+    expect(bookingLandingUrl('en')).toBe('https://gaiabythesea.rezervasyonal.com/en/?language=en&currency=EUR');
   });
   it('has no landing page while unconfigured or when the URL is not https', () => {
     expect(bookingLandingUrl('en', { ...bookingConfig, baseUrl: null })).toBeNull();

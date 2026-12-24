@@ -69,7 +69,7 @@ src/
 - Indexing: only a build with `INDEXABLE=true` and `SITE_URL` set is indexable (the config refuses `INDEXABLE` without `SITE_URL`); every other build is `noindex`. `wrangler.jsonc` turns off `*.workers.dev` and preview URLs and Workers logging.
 
 **Booking hand-off**
-- Components never build Elektraweb URLs; they call `buildBookingUrl({arrival, departure, adults, lang})`. Per-language base URLs, the allowed engine host, parameter names and language codes live in one config object, so Elektraweb's answers change config only.
+- Components never build Elektraweb URLs; they call `buildBookingUrl({arrival, departure, adults, lang, currency?})`. Per-language base URLs, the allowed engine host, parameter names, language codes, the offered currencies and the per-language default currency live in one config object, so Elektraweb's answers change config only. An unknown currency falls back to the language default; it never blocks a booking.
 - Runs in the browser; holds no secrets. "Arrival not in the past" uses the Europe/Istanbul date.
 - Redirect (same tab, or new tab if Elektraweb requires), not an iframe, unless Elektraweb confirms embedding works on iOS Safari and with 3-D Secure. Without JS, a plain link to the engine's landing page in the page's language.
 - No tracking parameters or cross-domain analytics until consent and analytics are decided.
@@ -82,7 +82,7 @@ src/
 
 **Privacy (KVKK / GDPR)**
 - No third-party requests before consent: self-hosted fonts, map as a static image + "Open in maps" link (no Google Maps embed), Instagram as a link only. One exception, approved by the owner 2026-12-06: Cloudflare Turnstile on the contact page, loaded only when the visitor first interacts with the form, announced beside the form and named in the privacy notice (`docs/decisions/2026-12-06-turnstile-on-interaction.md`).
-- The only cookie is the strictly necessary `lang` cookie, so no consent banner until a non-essential script exists; any such script goes through `lib/consent.ts`.
+- The only cookie is the strictly necessary `lang` cookie, so no consent banner until a non-essential script exists; any such script goes through `lib/consent.ts`. The booking bar's currency choice is not persisted anywhere (no cookie, no web storage).
 - The form links the privacy notice; no pre-ticked boxes; no marketing use. The e-mail provider's log retention is set to the shortest available.
 - Cloudflare and the e-mail provider are processors abroad (Cloudflare Workers run on its global network, not pinned to one region): they are named in the aydınlatma metni and the transfer basis is confirmed by the hotel's legal counsel.
 

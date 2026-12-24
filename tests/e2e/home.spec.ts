@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { bookingConfig, bookingLandingUrl } from '../../src/lib/booking';
+import { bookingConfig } from '../../src/lib/booking';
+import { t } from '../../src/i18n';
 
 for (const lang of ['en', 'tr'] as const) {
   test.describe(`home /${lang}/`, () => {
@@ -45,9 +46,40 @@ for (const lang of ['en', 'tr'] as const) {
       await page.fill('#leave', '2099-07-12');
       await page.selectOption('#guests', '1');
       await page.locator('#book button[type=submit]').click();
-      await expect(page).toHaveURL(`${bookingLandingUrl(lang)}?checkin=2099-07-10&checkout=2099-07-12&adult=1&language=${lang}`);
+      const currency = bookingConfig.defaultCurrency[lang];
+      await expect(page).toHaveURL(`${bookingConfig.baseUrl?.[lang]}?checkin=2099-07-10&checkout=2099-07-12&adult=1&language=${lang}&currency=${currency}`);
       // Proves the stub answered, so the real engine was never loaded.
       await expect(page.locator('body')).toHaveText('engine stub');
+    });
+
+    test('the currency select starts on the language default and offers TRY, EUR, USD', async ({ page }) => {
+      const select = page.locator('#currency');
+      await expect(select).toHaveValue(bookingConfig.defaultCurrency[lang]);
+      await expect(select.locator('option')).toHaveText(bookingConfig.currencies.map((c) => t(lang).booking.currencyNames[c]));
+      expect(await select.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))).toEqual([...bookingConfig.currencies]);
+    });
+
+    test('a chosen currency goes to the engine and is stored nowhere', async ({ page, context }) => {
+      await page.route(`https://${bookingConfig.host}/**`, (r) => r.fulfill({ body: 'engine stub' }));
+      await page.fill('#arrive', '2099-07-10');
+      await page.fill('#leave', '2099-07-12');
+      await page.selectOption('#currency', 'USD');
+      await page.locator('#book button[type=submit]').click();
+      await expect(page).toHaveURL(/[?&]currency=USD(&|$)/);
+      // No cookie, no web storage, on change or on submit: the choice lives only in the select
+      // (decision 2026-12-24), so a fresh load is back on the language default.
+      expect((await context.cookies('http://localhost:4321')).map((c) => c.name)).toEqual([]);
+      await page.goto(`/${lang}/`);
+      expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+      await expect(page.locator('#currency')).toHaveValue(bookingConfig.defaultCurrency[lang]);
+    });
+
+    test('switching language resets the currency to that language’s default', async ({ page }) => {
+      const other = lang === 'en' ? 'tr' : 'en';
+      await page.selectOption('#currency', 'USD');
+      await page.locator('[data-lang-switch]').click();
+      await expect(page).toHaveURL(`/${other}/`);
+      await expect(page.locator('#currency')).toHaveValue(bookingConfig.defaultCurrency[other]);
     });
 
     test('language switch goes to the other language and remembers it', async ({ page, context }) => {

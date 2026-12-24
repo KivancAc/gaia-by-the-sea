@@ -31,6 +31,8 @@ export const en = {
     leave: 'Leave',
     guests: 'Guests',
     twoAdults: 'Two adults',
+    currency: 'Currency',
+    currencyNames: { TRY: '₺ TRY', EUR: '€ EUR', USD: '$ USD' },
     oneAdult: 'One adult',
     submit: 'Check availability',
     errArrivalMissing: 'Choose an arrival date.',

@@ -35,6 +35,8 @@ export const tr: Strings = {
     leave: 'Çıkış',
     guests: 'Misafir',
     twoAdults: 'İki yetişkin',
+    currency: 'Para birimi',
+    currencyNames: { TRY: '₺ TL', EUR: '€ EUR', USD: '$ USD' },
     oneAdult: 'Bir yetişkin',
     submit: 'Müsaitliğe bakın',
     errArrivalMissing: 'Bir giriş tarihi seçin.',
