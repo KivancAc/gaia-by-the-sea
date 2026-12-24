@@ -4,7 +4,10 @@
   "compatibility_date": "2026-11-23",
   // Privacy (CLAUDE.md): the visitor's country and request data are never logged.
   "observability": { "enabled": false },
-  // No public *.workers.dev copy or preview URLs that search engines could index.
-  "workers_dev": false,
+  // Test link until the domain is live (owner, 2026-12-24): the *.workers.dev copy is a noindex
+  // build (no INDEXABLE) and sits behind Cloudflare Access. Set back to false at launch
+  // (docs/status.md Task 1.6), so no public copy outside www.gaiabythesea.com remains.
+  "workers_dev": true,
+  // No per-branch preview URLs.
   "preview_urls": false
 }
