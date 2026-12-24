@@ -9,8 +9,14 @@ export const hotel = {
   name: 'Gaia by the Sea',
   restaurant: 'Ritüel',
   suiteCount: 11,
-  phone: { display: '+90 533 429 29 55', tel: '+905334292955' },
-  email: null as string | null,
+  /** Gaia by the Sea reservation line (hotel, 2026-12-23): the number for booking and contact contexts. */
+  phone: { display: '+90 542 391 10 77', tel: '+905423911077' },
+  /** The hotel's landline (hotel, 2026-12-23): shown beside the reservation line; the official number in JSON-LD and the privacy notice. */
+  landline: { display: '+90 232 729 77 77', tel: '+902327297777' },
+  /** Reservations and contact-form replies (hotel, 2026-12-23). */
+  email: 'bythesea@hotelsgaia.com' as string | null,
+  /** Ritüel table reservations go to the restaurant's WhatsApp line (hotel, 2026-12-23); a plain link, nothing loads until clicked. */
+  whatsapp: { restaurant: { display: '+90 531 981 35 53', tel: '+905319813553', url: 'https://wa.me/905319813553' } },
   instagram: { handle: '@gaia_hotels', url: 'https://www.instagram.com/gaia_hotels' },
   address: {
     street: '5495 Sokak No. 26',
@@ -37,7 +43,7 @@ export const hotel = {
    */
   privacyNoticeDate: null as string | null,
   /** The data controller's registered details for the notice; not assumed to equal the hotel's street address. */
-  controller: { address: null as string | null, mersis: null as string | null },
+  controller: { address: null as string | null, mersis: '0981 1472 5980 0001' as string | null },
   timezone: 'Europe/Istanbul',
   /** <meta name="theme-color">: the stucco token (a meta tag can't read CSS variables). */
   themeColor: '#f7f3ec',

@@ -85,7 +85,8 @@ export const tr: Strings = {
     lunch: 'Öğle yemeği',
     dinner: 'Akşam yemeği',
     to: '–',
-    reserve: 'Masa ayırtın',
+    reserve: 'WhatsApp’tan masa ayırtın',
+    reserveNote: 'WhatsApp açılır. Restoranın hattı, aramak için de:',
     imageAlt: 'Asılı hasır lambaların altında, suyun kenarına kurulmuş masalar',
   },
   sea: {
@@ -121,6 +122,8 @@ export const tr: Strings = {
     follow: 'Takip edin',
     privacy: 'Gizlilik',
     contactForm: 'Bize yazın',
+    reservationLine: 'Rezervasyon hattı',
+    hotelLine: 'Otel',
   },
   contact: {
     metaTitle: 'İletişim — Gaia by the Sea',
@@ -141,12 +144,12 @@ export const tr: Strings = {
     errInvalidEmail: 'ad@ornek.com gibi bir e-posta adresi yazın.',
     errInvalidPhone: 'Yalnızca rakam, boşluk ve + ( ) - . kullanın.',
     sent: 'Teşekkürler. Mesajınız bize ulaştı.',
-    failed: 'Mesajınız gönderilemedi. Lütfen bizi arayın:',
+    failed: 'Mesajınız gönderilemedi. Lütfen bizi arayın ya da yazın:',
     verifyFailed: 'Formu bir kişinin gönderdiğini doğrulayamadık. Lütfen tekrar deneyin.',
     privacyNote: 'Bilgilerinizi yalnızca mesajınızı yanıtlamak için kullanırız.',
     privacyLink: 'Gizlilik metni',
     turnstile: 'Bu form, doldurmaya başladığınızda yüklenen Cloudflare Turnstile ile spama karşı korunur.',
-    noscript: 'Form için JavaScript gerekiyor. Bizi arayabilirsiniz:',
+    noscript: 'Form için JavaScript gerekiyor. Bizi arayabilir ya da yazabilirsiniz:',
     direct: 'Ya da doğrudan ulaşın',
   },
   privacy: {

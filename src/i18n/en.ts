@@ -81,7 +81,8 @@ export const en = {
     lunch: 'Lunch',
     dinner: 'Dinner',
     to: 'to',
-    reserve: 'Reserve a table',
+    reserve: 'Reserve a table on WhatsApp',
+    reserveNote: 'Opens WhatsApp. The restaurant’s line, also for calls:',
     imageAlt: 'Tables laid at the water’s edge under hanging wicker lamps',
   },
   sea: {
@@ -117,6 +118,8 @@ export const en = {
     follow: 'Follow',
     privacy: 'Privacy',
     contactForm: 'Write to us',
+    reservationLine: 'Reservation line',
+    hotelLine: 'Hotel',
   },
   contact: {
     metaTitle: 'Contact — Gaia by the Sea',
@@ -137,12 +140,12 @@ export const en = {
     errInvalidEmail: 'Enter an e-mail address like name@example.com.',
     errInvalidPhone: 'Use only digits, spaces and + ( ) - .',
     sent: 'Thank you. Your message has reached us.',
-    failed: 'Your message could not be sent. Please call us on',
+    failed: 'Your message could not be sent. Please call or write to us:',
     verifyFailed: 'We could not confirm the form was sent by a person. Please try again.',
     privacyNote: 'We use your details only to answer your message.',
     privacyLink: 'Privacy notice',
     turnstile: 'This form is protected from spam by Cloudflare Turnstile, which loads when you start filling it in.',
-    noscript: 'The form needs JavaScript. You can call us on',
+    noscript: 'The form needs JavaScript. You can call or write to us:',
     direct: 'Or reach us directly',
   },
   privacy: {

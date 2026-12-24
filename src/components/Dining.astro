@@ -8,6 +8,7 @@ import { clock } from '../i18n/format';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t(lang).dining;
+const newTab = t(lang).location.newTab;
 const h = hotel.hours;
 const rows = [
   { name: s.breakfast, ...h.breakfast },
@@ -34,7 +35,12 @@ const rows = [
           <div><dt>{r.name}</dt><dd>{clock(r.from, lang)} {s.to} {clock(r.to, lang)}</dd></div>
         ))}
       </dl>
-      <a href="#contact" class="btn btn-outline-light">{s.reserve}</a>
+      <a href={hotel.whatsapp.restaurant.url} class="btn btn-outline-light" target="_blank" rel="noopener">
+        {s.reserve}<span class="visually-hidden"> {newTab}</span>
+      </a>
+      <p class="caption reserve-note raffia">
+        {s.reserveNote} <a href={`tel:${hotel.whatsapp.restaurant.tel}`}>{hotel.whatsapp.restaurant.display}</a>
+      </p>
     </div>
   </div>
 </section>
@@ -46,4 +52,7 @@ const rows = [
   @media (max-width: 600px) { .dining-photo { height: 460px; } }
   .dining-text { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
   .body { max-width: 480px; }
+  .reserve-note { margin-top: -8px; }
+  .raffia { color: var(--raffia); }
+  .reserve-note a { color: inherit; display: inline-block; padding: 12px 0; }
 </style>

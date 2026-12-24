@@ -34,7 +34,7 @@ const facts: Array<{ label: string; value: string | null; placeholder?: string; 
   { label: s.registeredAddress, value: hotel.controller.address, placeholder: '[CONTROLLER ADDRESS]' },
   { label: s.mersis, value: hotel.controller.mersis, placeholder: '[MERSİS]' },
   { label: s.email, value: hotel.email, placeholder: '[EMAIL]', href: hotel.email ? `mailto:${hotel.email}` : undefined },
-  { label: s.phone, value: hotel.phone.display, href: `tel:${hotel.phone.tel}` },
+  { label: s.phone, value: hotel.landline.display, href: `tel:${hotel.landline.tel}` },
 ];
 ---
 <Base lang={lang} route="privacy" title={entry.data.title} description={entry.data.description}>

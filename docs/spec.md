@@ -14,7 +14,7 @@ Users:
 3. **Hotel staff**: they receive bookings and contact-form messages.
 
 - Today the hotel uses **Elektraweb** as PMS / channel manager, sells on Booking.com and other OTAs, and takes bookings by phone, e-mail and WhatsApp (hotel, 2026-12-05).
-- Existing assets: none apart from the design (no existing site; domain not stated).
+- Existing assets: the design, and the domain www.gaiabythesea.com (hotel, 2026-12-23; registrar and DNS access still to be clarified). The group site www.hotelsgaia.com is not used.
 
 ## Core features
 
@@ -31,16 +31,17 @@ Users:
    - Engine: `https://gaiabythesea.rezervasyonal.com/` (Turkish) and `/en/` (English). The hand-off is a redirect, never an iframe. It sends `checkin`, `checkout` (YYYY-MM-DD), `adult` and `language`; the engine also accepts `currency`, which the site does not send yet (hotel, 2026-12-05; parameters from the engine's published deep-link template, verified by a real click-through).
    - Payment is **full payment online** at booking, taken by the Elektraweb engine. Card data never reaches our site (hotel, 2026-12-05).
    - Bookings from the site appear in Elektraweb under the separate agency "online rezervasyon", so the hotel can tell them apart.
-   - **Open:** Which currency each language should open the engine in (it offers EUR, GBP, TRY, USD; its default is EUR).
+   - Currency (hotel, 2026-12-23): TL on the Turkish page, EUR on the English page, USD as a third choice; the hotel would like a visitor-side currency switch. **Open:** whether the site passes `currency` to the engine and how the switch is shown; the hotel also asked for the home-page "from" rate to be pulled from Elektraweb automatically, but the engine publishes no price feed (checked 2026-12-23), so the rate is entered by hand or not shown until Elektraweb answers.
    - **Open:** Can the visitor pick a specific suite type (Garden / Sea-view) before the hand-off?
 4. **Contact form**, on its own page: `/tr/iletisim/` and `/en/contact/`, linked from the header and footer (owner, 2026-12-05). The visitor sends name, e-mail, phone (optional) and a message. The hotel receives it by e-mail; the visitor sees a confirmation on screen. Invalid or missing required fields show a written error next to the field.
    - The visitor does not receive an e-mail copy (so the form can't be used to spam third parties); the on-screen confirmation is the receipt.
-   - **Open:** Which e-mail address receives messages, and which e-mail provider sends them (deferred by the owner 2026-12-05; until both are set, the form shows the phone number instead of sending).
+   - Messages go to bythesea@hotelsgaia.com and are answered by the reservations team (hotel, 2026-12-23). **Open:** which e-mail provider sends them; until it is set and the privacy notice is approved, the form shows the phone number instead of sending.
+   - A failed send is recorded as a technical error entry without any message content or visitor data (hotel, 2026-12-23); **Open:** how, given that Workers logging is currently off and the privacy notice says so (needs `architect` and counsel).
    - Spam protection: honeypot, minimum fill time of 3 seconds, Cloudflare Turnstile (loaded on first interaction with the form) and a rate limit.
 5. **Gallery.** Photos of the suites, garden, restaurant, wharf and surroundings, viewable full-screen and navigable by swipe on phones and by keyboard and mouse on desktop.
-   - **Open:** The design has no gallery section or page yet. Where does it go (own page, or a section on the home page), and who supplies the photos?
+   - Both a short gallery section on the home page and a full gallery page (hotel, 2026-12-23). Photos come from a Google Drive folder of originals the hotel will send. **Open:** the design for both (Claude Design).
 6. **Table reservation at Ritüel.** The design has a "Reserve a table" button.
-   - **Open:** What does it do: a form sent by e-mail, a phone/WhatsApp link, or a third-party restaurant booking tool?
+   - A plain link to the restaurant's WhatsApp line, +90 531 981 35 53 (hotel, 2026-12-23); nothing loads until the visitor clicks.
 7. **Map and directions.** "Open in maps" opens the hotel's location in the visitor's maps app.
 
 ## Business rules
@@ -54,27 +55,27 @@ Facts shown on the site, taken from the design. They must be correct in both lan
 6. Check-in from 15.00; check-out by 12.00.
 7. Parking is free with valet; EV charging is available.
 8. Address: 5495 Sokak No. 26, Şifne, 35930 Çeşme, İzmir, Türkiye (updated from the design, 2026-11-27).
-10. Reservations phone: +90 533 429 29 55. Instagram: @gaia_hotels. The hotel is one of three Gaia Hotels in Çeşme, with Gaia Alaçatı and Gaia Bazaar.
 9. A booking's departure date must be after its arrival date; the arrival date cannot be in the past.
+10. Phones (hotel, 2026-12-23): reservation line +90 542 391 10 77, hotel landline +90 232 729 77 77; both are shown with a label, the reservation line in booking and contact fallbacks, the landline as the official number in JSON-LD and the privacy notice. Reservations e-mail: bythesea@hotelsgaia.com. Instagram: @gaia_hotels. The hotel is one of three Gaia Hotels in Çeşme, with Gaia Alaçatı and Gaia Bazaar. The design's `+90 533 429 29 55` is not used.
 
-- **Open:** Room rates ("From [RATE] a night" in the design) and currency per language (TRY / EUR?), minimum stay, seasonal opening dates, cancellation policy.
+- **Open:** Room rate ("From [RATE] a night" in the design): the hotel wants it fed from Elektraweb (seasonal), which has no public price feed; decide manual entry vs dropping the line. Minimum stay, seasonal opening dates, cancellation policy still open.
 - **Open:** Maximum booking window (how far ahead visitors can book).
 - Legal entity: YİSEM TURİZM VE TİCARET ANONİM ŞİRKETİ (hotel, 2026-12-05).
-- **Open:** Placeholders still to be supplied: reservations e-mail. The booking engine shows `bythesea@hotelsgaia.com` and `+90 232 729 77 77`; the design shows `+90 533 429 29 55`. Which do we show?
 
 ## Roles and permissions
 
 1. **Visitor:** reads the site, checks availability, books, sends the contact form, reserves a table.
 2. **Hotel staff:** receive bookings and messages.
 
-- **Open:** Does the hotel need to edit content itself (texts, photos, prices) through an admin panel or CMS, or does the developer make changes?
+- Hotel's answer (2026-12-23): staff should be able to make basic content updates themselves through an admin panel; technical changes stay with the developers. **Open:** which CMS, and whether before or after launch (architecture decision; `architect` reviews first).
 
 ## Sensitive data
 
 - Guest names, e-mail addresses, phone numbers, stay dates and message content are personal data under **KVKK** (Türkiye) and **GDPR** (EU visitors). Only hotel staff may see them. They must never appear in logs, analytics or client-side code.
 - Payment card data must never touch our servers. Online payment happens on the Elektraweb engine, not on our site.
 - The site needs a privacy notice (KVKK aydınlatma metni) in both languages, and a cookie consent banner shown before any non-essential cookies or analytics load. The notice lives at `/tr/gizlilik/` and `/en/privacy/` (`src/content/privacy/`), linked from the footer and the contact form; its text is Claude's draft until the hotel's counsel approves it, which sets `hotel.privacyNoticeDate` and lets the contact form send.
-- **Open (counsel):** the data controller's registered address and MERSİS number; the KVKK contact e-mail; retention period for contact messages; the transfer-abroad basis (KVKK art. 9) and GDPR transfer mechanism; whether Elektraweb acts as processor or separate controller; the legal bases proposed in the notice.
+- MERSİS 0981 1472 5980 0001 (hotel, 2026-12-23).
+- **Open (counsel):** the data controller's registered address; the KVKK contact e-mail; retention period for contact messages; the transfer-abroad basis (KVKK art. 9) and GDPR transfer mechanism; whether Elektraweb acts as processor or separate controller; the legal bases proposed in the notice.
 - Visitor location is used only to choose the language. It is not stored beyond the language choice.
 - **Open:** Analytics tool, if any.
 
@@ -86,7 +87,7 @@ Facts shown on the site, taken from the design. They must be correct in both lan
 - Accessibility follows the design tokens (contrast ratios in `docs/design/export-2026-11-27/ds/gaia/tokens.json`): keyboard navigation, visible focus rings, 44px minimum tap targets.
 - Deadline: none. Budget: none stated.
 - Hosting: Cloudflare Pages, free plan (owner, 2026-11-27).
-- **Open:** Domain name.
+- Domain: www.gaiabythesea.com (hotel, 2026-12-23); canonical host `www`, apex redirects to it.
 
 ## Out of scope (for now)
 

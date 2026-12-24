@@ -144,7 +144,11 @@ test.describe('contact page without JavaScript', () => {
   test('hides the form and gives the phone number', async ({ page }) => {
     await page.goto(pathFor('contact', 'en'));
     await expect(page.locator('form[data-contact]')).toBeHidden();
-    await expect(page.locator('.direct a[href^="tel:"]')).toBeVisible();
+    const phones = page.locator('.direct a[href^="tel:"]');
+    await expect(phones).toHaveCount(2);
+    for (const phone of await phones.all()) await expect(phone).toBeVisible();
+    await expect(page.locator('.direct .phone-line').nth(0)).toContainText(t('en').footer.reservationLine);
+    await expect(page.locator('.direct .phone-line').nth(1)).toContainText(t('en').footer.hotelLine);
     // Playwright's text locators skip <noscript>; innerText is what a visitor sees.
     expect(await page.locator('main').evaluate((m) => (m as HTMLElement).innerText)).toContain(t('en').contact.noscript);
   });

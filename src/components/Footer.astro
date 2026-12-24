@@ -18,7 +18,8 @@ const year = new Date().getFullYear();
       </div>
       <div class="col">
         <h2 class="label raffia">{s.reservations}</h2>
-        <a href={`tel:${hotel.phone.tel}`}>{hotel.phone.display}</a>
+        <p class="phone-line"><span class="caption raffia">{s.reservationLine}</span><a href={`tel:${hotel.phone.tel}`}>{hotel.phone.display}</a></p>
+        <p class="phone-line"><span class="caption raffia">{s.hotelLine}</span><a href={`tel:${hotel.landline.tel}`}>{hotel.landline.display}</a></p>
         {hotel.email
           ? <a href={`mailto:${hotel.email}`}>{hotel.email}</a>
           : <span class="placeholder">[EMAIL]</span>}
@@ -58,6 +59,8 @@ const year = new Date().getFullYear();
   .col :global(img) { width: 120px; height: 42px; }
   .col a, .col .placeholder { display: inline-flex; align-items: center; min-height: 44px; color: var(--on-aegean); }
   .col a:hover { color: var(--raffia); }
+  .phone-line { display: flex; align-items: center; gap: 12px; }
+  .phone-line .caption { min-width: 5.5em; }
   address { font-style: normal; }
   .raffia { color: var(--raffia); }
   .legal {

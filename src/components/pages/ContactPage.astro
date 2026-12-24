@@ -11,6 +11,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t(lang).contact;
 const loc = t(lang).location;
+const f = t(lang).footer;
 const a = hotel.address;
 ---
 <Base lang={lang} route="contact" title={s.metaTitle} description={s.metaDescription}>
@@ -26,7 +27,8 @@ const a = hotel.address;
         <div><ContactForm lang={lang} /></div>
         <aside class="direct" aria-labelledby="direct-title">
           <h2 id="direct-title" class="label eyebrow-aegean">{s.direct}</h2>
-          <a href={`tel:${hotel.phone.tel}`}>{hotel.phone.display}</a>
+          <p class="phone-line"><span class="caption">{f.reservationLine}</span><a href={`tel:${hotel.phone.tel}`}>{hotel.phone.display}</a></p>
+          <p class="phone-line"><span class="caption">{f.hotelLine}</span><a href={`tel:${hotel.landline.tel}`}>{hotel.landline.display}</a></p>
           {hotel.email
             ? <a href={`mailto:${hotel.email}`}>{hotel.email}</a>
             : <span class="placeholder">[EMAIL]</span>}
@@ -47,6 +49,8 @@ const a = hotel.address;
   .contact-body { align-items: start; }
   .direct { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
   .direct h2 { margin-bottom: 8px; }
+  .phone-line { display: flex; align-items: center; gap: 12px; }
+  .phone-line .caption { min-width: 5.5em; }
   .direct a:not(.text-link), .direct .placeholder { display: inline-flex; align-items: center; min-height: 44px; }
   address { font-style: normal; padding: 8px 0; }
 </style>

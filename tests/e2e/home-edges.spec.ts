@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { bookingConfig, bookingLandingUrl, hotelToday, nextDay } from '../../src/lib/booking';
 import { t } from '../../src/i18n';
+import { hotel } from '../../src/data/hotel';
 
 for (const lang of ['en', 'tr'] as const) {
   const s = t(lang);
@@ -89,11 +90,31 @@ for (const lang of ['en', 'tr'] as const) {
       });
     });
 
-    test('the footer phone link is at least 44px tall', async ({ page }) => {
-      for (const sel of ['footer a[href^="tel:"]']) {
-        const box = await page.locator(sel).boundingBox();
-        expect(box, sel).not.toBeNull();
-        expect(box!.height, sel).toBeGreaterThanOrEqual(44);
+    test('the dining section hands table reservations to the restaurant’s WhatsApp line', async ({ page }) => {
+      const link = page.locator('#dining a.btn');
+      await expect(link).toHaveAttribute('href', hotel.whatsapp.restaurant.url);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toContainText(s.dining.reserve);
+      await expect(page.locator('#dining .reserve-note a')).toHaveAttribute('href', `tel:${hotel.whatsapp.restaurant.tel}`);
+    });
+
+    test('the footer shows both phones with their labels and the e-mail', async ({ page }) => {
+      const lines = page.locator('footer .phone-line');
+      await expect(lines).toHaveCount(2);
+      await expect(lines.nth(0)).toContainText(s.footer.reservationLine);
+      await expect(lines.nth(0).locator('a')).toHaveAttribute('href', `tel:${hotel.phone.tel}`);
+      await expect(lines.nth(1)).toContainText(s.footer.hotelLine);
+      await expect(lines.nth(1).locator('a')).toHaveAttribute('href', `tel:${hotel.landline.tel}`);
+      await expect(page.locator(`footer a[href="mailto:${hotel.email}"]`)).toBeVisible();
+    });
+
+    test('both footer phone links are at least 44px tall', async ({ page }) => {
+      const links = await page.locator('footer a[href^="tel:"]').all();
+      expect(links).toHaveLength(2);
+      for (const link of links) {
+        const box = await link.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.height).toBeGreaterThanOrEqual(44);
       }
     });
 
