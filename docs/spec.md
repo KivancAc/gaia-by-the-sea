@@ -36,7 +36,7 @@ Users:
 4. **Contact form**, on its own page: `/tr/iletisim/` and `/en/contact/`, linked from the header and footer (owner, 2026-12-05). The visitor sends name, e-mail, phone (optional) and a message. The hotel receives it by e-mail; the visitor sees a confirmation on screen. Invalid or missing required fields show a written error next to the field.
    - The visitor does not receive an e-mail copy (so the form can't be used to spam third parties); the on-screen confirmation is the receipt.
    - Messages go to bythesea@hotelsgaia.com and are answered by the reservations team (hotel, 2026-12-23). **Open:** which e-mail provider sends them; until it is set and the privacy notice is approved, the form shows the phone number instead of sending.
-   - A failed send is recorded as a technical error entry without any message content or visitor data (hotel, 2026-12-23); **Open:** how, given that Workers logging is currently off and the privacy notice says so (needs `architect` and counsel).
+   - A failed send is not recorded anywhere (owner, 2026-12-24: "as on the existing site", a WordPress form with no error record visible to the hotel). Workers logging stays off and the privacy notice's no-log sentence stands; the visitor sees the error with the reservation phone and e-mail.
    - Spam protection: honeypot, minimum fill time of 3 seconds, Cloudflare Turnstile (loaded on first interaction with the form) and a rate limit.
 5. **Gallery.** Photos of the suites, garden, restaurant, wharf and surroundings, viewable full-screen and navigable by swipe on phones and by keyboard and mouse on desktop.
    - Both a short gallery section on the home page and a full gallery page (hotel, 2026-12-23). Photos come from a Google Drive folder of originals the hotel will send. **Open:** the design for both (Claude Design).
@@ -67,7 +67,7 @@ Facts shown on the site, taken from the design. They must be correct in both lan
 1. **Visitor:** reads the site, checks availability, books, sends the contact form, reserves a table.
 2. **Hotel staff:** receive bookings and messages.
 
-- Hotel's answer (2026-12-23): staff should be able to make basic content updates themselves through an admin panel; technical changes stay with the developers. **Open:** which CMS, and whether before or after launch (architecture decision; `architect` reviews first).
+- Hotel's answer (2026-12-23): staff should be able to make basic content updates themselves through an admin panel; technical changes stay with the developers. Owner (2026-12-24): start before launch. Proposed: a Git-based CMS (Sveltia) at `/admin/` behind Cloudflare Access, staff content as schema-validated JSON in the repo (`docs/decisions/2026-12-24-cms-sveltia-git-based.md`, status Proposed). **Open:** the owner's answers listed in that file (GitHub organisation, editors, publish model, editable list).
 
 ## Sensitive data
 
